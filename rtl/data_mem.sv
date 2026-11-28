@@ -1,3 +1,4 @@
+/* verilator lint_off UNUSED */
 // Data memory with size 128 KB (0x00000 to 0x1FFFF)
 // Supports word and byte addressing
 module data_mem #(
