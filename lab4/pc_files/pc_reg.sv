@@ -9,7 +9,7 @@ module pc_reg #(
 );
 
     always_ff @(posedge clk, posedge rst) begin
-        if (rst) pc_next <= '0;
+        if (rst) pc <= '0;
         else pc <= pc_next;
     end
 
