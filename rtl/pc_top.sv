@@ -1,33 +1,43 @@
+//PC top block. Hold PC and assigns its next value
 module pc_top #(
-    parameter WIDTH = 32
+    parameter DATA_WIDTH = 32,
+    parameter RESET_PC   = 32'hBFC00000 //Start of instruction memory
     )(
-    input  logic clk,
-    input  logic rst,
-    input  logic pc_src, // from Control Unit (teammate 3)
-    input  logic [WIDTH-1:0] imm_op, // from Sign-extend (teammate 3)
-    output logic [WIDTH-1:0] pc // to Instr Mem (teammate 3)
+    input logic clk,
+    input logic rst,
+    input logic [1:0] PCSrc, //From control_unit.sv
+    input logic [DATA_WIDTH-1:0] ImmExt, //From extend.sv
+    input logic [DATA_WIDTH-1:0] ALUResult, //rs1 + imm, jalr target
+    output logic [DATA_WIDTH-1:0] PC, //To instruction memory
+    output logic [DATA_WIDTH-1:0] PCPlus4  //Return address for jal and jalr
 );
-
-    logic [WIDTH-1:0] branch_pc;
-    logic [WIDTH-1:0] incr_pc;
-    logic [WIDTH-1:0] pc_next;
+    logic [DATA_WIDTH-1:0] PCTarget;
+    logic [DATA_WIDTH-1:0] PCNext;
     
-    assign branch_pc = pc + imm_op;
-    assign incr_pc = pc + 4;
+    //Adders
+    assign PCPlus4 = PC + 4;
+    assign PCTarget = PC + ImmExt;
     
 
-    mux #(.WIDTH(WIDTH)) pc_mux (
-    .sel (pc_src),
-    .in0(incr_pc),
-    .in1(branch_pc),
-    .out (pc_next)
-    );
+    //3 to 1 mux to assign next PC value
+    always_comb begin
+        case  (PCSrc)
+            2'b00: PCNext = PCPlus4;
+            2'b01: PCNext = PCTarget;
+            2'b10: PCNext = ALUResult & ~32'd1; //jalr instruction, therefore clear bit 0
+            default: PCNext = PCPlus4;
+        endcase
+    end
 
-    pc_reg #(.WIDTH(WIDTH)) pc_register(
+    //PC register
+    pc_reg #(
+        .DATA_WIDTH(DATA_WIDTH),
+        .RESET_PC(RESET_PC)
+    ) pc_register(
         .clk(clk),
         .rst(rst),
-        .pc_next(pc_next),
-        .pc(pc)
+        .pc_next(PCNext),
+        .pc(PC)
     );
 
 endmodule
