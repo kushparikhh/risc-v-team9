@@ -5,10 +5,10 @@ module control_unit (
     input  logic       funct7b5,    // Although funct7 is 7 bits only bit 5 is needed to identify instruction
     input  logic       Zero,        // Signal from ALU for 
     output logic [1:0] PCSrc,       // Address of next instruction
-    output logic [1:0] ResultSrc,   // Which value is written into register (ALU/Upper Immediate?)
+    output logic [1:0] ResultSrc,   //Which value is written into register (ALU or Upper Immediate?)
     output logic       MemWrite,    // data memory write enable
     output logic [3:0] ALUControl,  // ALU operations
-    output logic       ALUSrc,      // Alu read operand (Reg/Imm)
+    output logic       ALUSrc,      // Alu read operand (Regor Imm)
     output logic [2:0] ImmSrc,      // sign extend type
     output logic       RegWrite     // register write enable
 );
@@ -120,7 +120,7 @@ always_comb
 // jalr check first because it set Jump too but need use ALU result
 always_comb
     if (op == 7'b1100111)
-        PCSrc = 2'b10;        // jalr, go to rs1 + imm which ALU already calculate
+        PCSrc = 2'b10;        // jalr, go to rs1 + imm which ALU has been calculated already
     else if (Jump == 1'b1)
         PCSrc = 2'b01;       // jal, go to PC + imm from the target adder
     else if (Branch == 1'b1 && funct3 == 3'b000 && Zero == 1'b1)
