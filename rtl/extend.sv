@@ -1,3 +1,4 @@
+/* verilator lint_off UNUSED */
 module extend (
     input  logic [31:0] instr, // 32 bit risc v instruction coming from instruction memory
     input  logic [2:0]  imm_src, // selects which immediate format to extract - 000 for i-type, 001 for S-type, 010 for B-type, 011 for J-type, 100 for U-type
