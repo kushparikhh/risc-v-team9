@@ -11,7 +11,6 @@ module alu #(
     always_comb begin
 
         ALUout = 32'b0;
-        EQ = (ALUop1 == ALUop2);
 
        case(ALUctrl)
        4'b0000: ALUout = ALUop1 + ALUop2; //add
@@ -29,7 +28,7 @@ module alu #(
             ALUout = 32'b0;
        end
        endcase
-
+    EQ = (ALUout == 32'b0);
     end
         
 

@@ -90,8 +90,12 @@ end
 always_comb
     case (ALUOp)
         2'b00:   ALUControl = 4'b0000;          // add, load and store need it for address, jalr for jump target
-        2'b01:   ALUControl = 4'b0001;          // sub, for beq and bne we subtract rs1 and rs2 so Zero is 1 when they same
-
+        2'b01:
+            case (funct3)
+                3'b100, 3'b101: ALUControl = 4'b1000;
+                3'b110, 3'b111: ALUControl = 4'b1001;
+                default:        ALUControl = 4'b0001;
+            endcase
         2'b10:                                  // R-type and I-type, need check funct3 for operation
             case (funct3)
                 3'b000:  if (op[5] == 1'b1 && funct7b5 == 1'b1)
@@ -122,11 +126,19 @@ always_comb
     if (op == 7'b1100111)
         PCSrc = 2'b10;        // jalr, go to rs1 + imm which ALU has been calculated already
     else if (Jump == 1'b1)
-        PCSrc = 2'b01;       // jal, go to PC + imm from the target adder
+        PCSrc = 2'b01;        // jal, go to PC + imm from the target adder
     else if (Branch == 1'b1 && funct3 == 3'b000 && Zero == 1'b1)
-        PCSrc = 2'b01;       // beq taken when rs1 equal rs2 so ALU give zero
+        PCSrc = 2'b01;        // beq taken when rs1 equal rs2 so ALU give zero
     else if (Branch == 1'b1 && funct3 == 3'b001 && Zero == 1'b0)
-        PCSrc = 2'b01;       // bne taken when rs1 not equal rs2 so ALU not zero
+        PCSrc = 2'b01;        // bne taken when rs1 not equal rs2 so ALU not zero
+    else if (Branch == 1'b1 && funct3 == 3'b100 && Zero == 1'b0)
+        PCSrc = 2'b01;        // blt taken when slt gives 1 (rs1 < rs2 signed), so ALU not zero
+    else if (Branch == 1'b1 && funct3 == 3'b101 && Zero == 1'b1)
+        PCSrc = 2'b01;        // bge taken when slt gives 0 (rs1 >= rs2 signed), so ALU zero
+    else if (Branch == 1'b1 && funct3 == 3'b110 && Zero == 1'b0)
+        PCSrc = 2'b01;        // bltu taken when sltu gives 1 (rs1 < rs2 unsigned)
+    else if (Branch == 1'b1 && funct3 == 3'b111 && Zero == 1'b1)
+        PCSrc = 2'b01;        // bgeu taken when sltu gives 0 (rs1 >= rs2 unsigned)
     else
         PCSrc = 2'b00;        // normal case, go to PC + 4
  

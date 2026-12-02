@@ -46,6 +46,14 @@ TEST_F(CpuTestbench, TestPdf)
     EXPECT_EQ(top_->a0, 15363);
 }
 
+TEST_F(CpuTestbench, TestBranches)
+{
+    setupTest("6_branches");
+    initSimulation();
+    runSimulation(CYCLES);
+    EXPECT_EQ(top_->a0, 255);   // 8 branch checks, each adds a power of 2
+}
+
 int main(int argc, char **argv)
 {
     testing::InitGoogleTest(&argc, argv);

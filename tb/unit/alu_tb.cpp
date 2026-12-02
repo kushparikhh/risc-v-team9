@@ -112,16 +112,18 @@ TEST_F(AluTestbench, SltuWorksTest)
 
 TEST_F(AluTestbench, EqWhenEqualTest)
 {
-    top->ALUop1 = 7;
-    top->ALUop2 = 7;
+    top->ALUop1  = 7;
+    top->ALUop2  = 7;
+    top->ALUctrl = 0b0001;   // sub (what beq/bne use): 7 - 7 = 0, so EQ = 1
     top->eval();
     EXPECT_EQ(top->EQ, 1);
 }
 
 TEST_F(AluTestbench, EqWhenNotEqualTest)
 {
-    top->ALUop1 = 7;
-    top->ALUop2 = 8;
+    top->ALUop1  = 7;
+    top->ALUop2  = 8;
+    top->ALUctrl = 0b0001; 
     top->eval();
     EXPECT_EQ(top->EQ, 0);
 }
