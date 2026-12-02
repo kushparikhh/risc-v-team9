@@ -64,3 +64,5 @@ done
 
 # Save obj_dir in test_out
 mv obj_dir test_out/
+echo "${GREEN}Passed: $passes${RESET}  ${RED}Failed: $fails${RESET}"
+exit $fails
