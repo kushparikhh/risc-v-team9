@@ -54,6 +54,14 @@ TEST_F(CpuTestbench, TestBranches)
     EXPECT_EQ(top_->a0, 255);   // 8 branch checks, each adds a power of 2
 }
 
+TEST_F(CpuTestbench, TestLoadStore)
+{
+    setupTest("7_load_stores");
+    initSimulation();
+    runSimulation(CYCLES);
+    EXPECT_EQ(top_->a0, 63);   // 6 load/store checks, each adds a power of 2
+}
+
 int main(int argc, char **argv)
 {
     testing::InitGoogleTest(&argc, argv);

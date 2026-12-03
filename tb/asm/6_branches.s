@@ -59,3 +59,4 @@ skip8:
 
 finish:      # expected result is 255
     beq     zero, zero, finish  # loop forever (always taken)
+    
