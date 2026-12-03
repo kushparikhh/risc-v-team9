@@ -62,6 +62,14 @@ TEST_F(CpuTestbench, TestLoadStore)
     EXPECT_EQ(top_->a0, 63);   // 6 load/store checks, each adds a power of 2
 }
 
+TEST_F(CpuTestbench, TestAuipc)
+{
+    setupTest("8_auipc");
+    initSimulation();
+    runSimulation(CYCLES);
+    EXPECT_EQ(top_->a0, 4100);   // (PC+4 + 0x1000) - PC
+}
+
 int main(int argc, char **argv)
 {
     testing::InitGoogleTest(&argc, argv);

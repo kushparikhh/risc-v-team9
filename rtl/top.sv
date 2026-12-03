@@ -20,7 +20,7 @@ module top #(
     logic                   Zero;
     logic [DATA_WIDTH-1:0]  WriteData, ReadData, Result;
     logic [1:0]             PCSrc;
-    logic                   ALUSrc, MemWrite, RegWrite;
+    logic                   ALUSrcA, ALUSrcB, MemWrite, RegWrite;
     logic [1:0]             ResultSrc;
     logic [2:0]             ImmSrc;
     logic [3:0]             ALUControl;
@@ -51,7 +51,8 @@ module top #(
         .ResultSrc(ResultSrc),
         .MemWrite(MemWrite),
         .ALUControl(ALUControl),
-        .ALUSrc(ALUSrc),
+        .ALUSrcA(ALUSrcA),
+        .ALUSrcB(ALUSrcB),
         .ImmSrc(ImmSrc),
         .RegWrite(RegWrite)
     );
@@ -66,12 +67,12 @@ module top #(
 
     //back half - execute, memory, writeback
 
-    //ALU source mux: register (0) or immediate (1)
-    assign SrcA = RD1;
+    //ALU source muxes: SrcA = rs1 or PC. SrcB = rs2 or immediate
+    assign SrcA = ALUSrcA ? PC : RD1 ;  //PC for auipc, otherwise rs1
     mux srcb_mux (
         .in0(RD2),
         .in1(ImmExt),
-        .sel(ALUSrc),
+        .sel(ALUSrcB),
         .out(SrcB)
     );
 

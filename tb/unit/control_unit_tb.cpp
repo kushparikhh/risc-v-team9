@@ -18,7 +18,7 @@ protected:
         top->funct3 = 0;
         top->funct7b5 = 0;
         top->Zero = 0;
-        //output PCSrc, ResultSrc, MemWrite, ALUControl, ALUSrc, ImmSrc, RegWrite
+        //output PCSrc, ResultSrc, MemWrite, ALUControl, ALUSrcA, ALUSrcB, ImmSrc, RegWrite
     }
 };
 
@@ -31,7 +31,7 @@ TEST_F(ControlUnitTestbench, LoadTest)
 
     // 2. Check: write register, use immediate, result from memory, ALU adds
     EXPECT_EQ(top->RegWrite, 1);
-    EXPECT_EQ(top->ALUSrc, 1);
+    EXPECT_EQ(top->ALUSrcB, 1);
     EXPECT_EQ(top->ResultSrc, 0b01);
     EXPECT_EQ(top->MemWrite, 0);
     EXPECT_EQ(top->ALUControl, 0b0000);
@@ -48,7 +48,7 @@ TEST_F(ControlUnitTestbench, StoreTest)
     // 2. Check: write memory, not a register, S-type immediate
     EXPECT_EQ(top->MemWrite, 1);
     EXPECT_EQ(top->RegWrite, 0);
-    EXPECT_EQ(top->ALUSrc, 1);
+    EXPECT_EQ(top->ALUSrcB, 1);
     EXPECT_EQ(top->ImmSrc, 0b001);
 }
 
@@ -62,7 +62,7 @@ TEST_F(ControlUnitTestbench, RTypeAddSubTest)
 
     // 2. Check: add, use register not immediate
     EXPECT_EQ(top->RegWrite, 1);
-    EXPECT_EQ(top->ALUSrc, 0);
+    EXPECT_EQ(top->ALUSrcB, 0);
     EXPECT_EQ(top->ALUControl, 0b0000);
 
     // 3. sub: same but funct7b5 = 1
@@ -83,7 +83,7 @@ TEST_F(ControlUnitTestbench, AddiNotSubTest)
 
     // 2. Check: must still be add, not sub
     EXPECT_EQ(top->ALUControl, 0b0000);
-    EXPECT_EQ(top->ALUSrc, 1);
+    EXPECT_EQ(top->ALUSrcB, 1);
 }
 
 TEST_F(ControlUnitTestbench, BeqTest)
@@ -145,7 +145,7 @@ TEST_F(ControlUnitTestbench, JalJalrTest)
     // 4. Check: jump to ALU result, save PC+4
     EXPECT_EQ(top->PCSrc, 0b10);
     EXPECT_EQ(top->ResultSrc, 0b10);
-    EXPECT_EQ(top->ALUSrc, 1);
+    EXPECT_EQ(top->ALUSrcB, 1);
 }
 
 TEST_F(ControlUnitTestbench, LuiTest)
@@ -159,6 +159,29 @@ TEST_F(ControlUnitTestbench, LuiTest)
     EXPECT_EQ(top->ResultSrc, 0b11);
     EXPECT_EQ(top->ImmSrc, 0b100);
     EXPECT_EQ(top->MemWrite, 0);
+}
+
+TEST_F(ControlUnitTestbench, AuipcTest)
+{
+    // 1. auipc: opcode 0010111
+    top->op = 0b0010111;
+    top->eval();
+
+    // 2. Check: ALU adds PC + U-type immediate, result written to register
+    EXPECT_EQ(top->RegWrite, 1);
+    EXPECT_EQ(top->ImmSrc, 0b100);
+    EXPECT_EQ(top->ALUSrcA, 1);      // first ALU input = PC
+    EXPECT_EQ(top->ALUSrcB, 1);      // second ALU input = immediate
+    EXPECT_EQ(top->ALUControl, 0b0000);
+    EXPECT_EQ(top->ResultSrc, 0b00);
+    EXPECT_EQ(top->MemWrite, 0);
+
+    // 3. A normal addi must NOT use the PC
+    top->op = 0b0010011;
+    top->eval();
+
+    // 4. Check
+    EXPECT_EQ(top->ALUSrcA, 0);
 }
 
 int main(int argc, char **argv)
