@@ -1,31 +1,31 @@
-//PC top block. Hold PC and assigns its next value
+//PC top block updated to be the Fetch Stage in pipeline
+//Hold PCF and selects next PC value
 module pc_top #(
     parameter DATA_WIDTH = 32,
     parameter RESET_PC   = 32'hBFC00000 //Start of instruction memory
     )(
     input logic clk,
     input logic rst,
-    input logic [1:0] PCSrc, //From control_unit.sv
-    input logic [DATA_WIDTH-1:0] ImmExt, //From extend.sv
-    input logic [DATA_WIDTH-1:0] ALUResult, //rs1 + imm, jalr target
-    output logic [DATA_WIDTH-1:0] PC, //To instruction memory
-    output logic [DATA_WIDTH-1:0] PCPlus4  //Return address for jal and jalr
+    input logic en, //~StallF from hazard unit
+    input logic [1:0] PCSrcE, //branch decision from execure stage
+    input logic [DATA_WIDTH-1:0] PCTargetE, //PCE + ImmExtE
+    input logic [DATA_WIDTH-1:0] ALUResultE, //rs1 + imm, jalr target
+    output logic [DATA_WIDTH-1:0] PCF, //To instruction memory
+    output logic [DATA_WIDTH-1:0] PCPlus4F  //To IF/ID register
 );
-    logic [DATA_WIDTH-1:0] PCTarget;
-    logic [DATA_WIDTH-1:0] PCNext;
+    logic [DATA_WIDTH-1:0] PCNextF;
     
     //Adders
-    assign PCPlus4 = PC + 4;
-    assign PCTarget = PC + ImmExt;
+    assign PCPlus4F = PCF + 4;
     
 
     //3 to 1 mux to assign next PC value
     always_comb begin
-        case  (PCSrc)
-            2'b00: PCNext = PCPlus4;
-            2'b01: PCNext = PCTarget;
-            2'b10: PCNext = ALUResult & ~32'd1; //jalr instruction, therefore clear bit 0
-            default: PCNext = PCPlus4;
+        case  (PCSrcE)
+            2'b00: PCNextF = PCPlus4F;
+            2'b01: PCNextF = PCTargetE;
+            2'b10: PCNextF = ALUResultE & ~32'd1; //jalr instruction, therefore clear bit 0
+            default: PCNextF = PCPlus4F;
         endcase
     end
 
@@ -36,8 +36,9 @@ module pc_top #(
     ) pc_register(
         .clk(clk),
         .rst(rst),
-        .pc_next(PCNext),
-        .pc(PC)
+        .en(en),
+        .pc_next(PCNextF),
+        .pc(PCF)
     );
 
 endmodule
