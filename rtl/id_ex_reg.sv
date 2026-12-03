@@ -71,7 +71,7 @@ module id_ex_reg #(
             RdE <= 0;
         end
         else begin
-            // control: pass Decode → Execute
+            //Control signals
             RegWriteE <= RegWriteD;
             ResultSrcE <= ResultSrcD;
             MemWriteE <= MemWriteD;
@@ -82,7 +82,7 @@ module id_ex_reg #(
             BranchE <= BranchD;
             JalrE <= JalrD;
 
-            // data: pass Decode → Execute
+            //Data signals
             RD1E <= RD1D;
             RD2E <= RD2D;
             PCE <= PCD;
