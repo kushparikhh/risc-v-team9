@@ -70,6 +70,30 @@ TEST_F(CpuTestbench, TestAuipc)
     EXPECT_EQ(top_->a0, 4100);   // (PC+4 + 0x1000) - PC
 }
 
+TEST_F(CpuTestbench, TestForwarding)
+{
+    setupTest("9_forwarding");
+    initSimulation();
+    runSimulation(CYCLES);
+    EXPECT_EQ(top_->a0, 30);   // back-to-back dependencies, needs forwarding when pipelined
+}
+
+TEST_F(CpuTestbench, TestLoadUse)
+{
+    setupTest("10_load_use");
+    initSimulation();
+    runSimulation(CYCLES);
+    EXPECT_EQ(top_->a0, 38);   // 18 + 10 + 1 + 9, only if every load-use gets the new value
+}
+
+TEST_F(CpuTestbench, TestFlush)
+{
+    setupTest("11_flush");
+    initSimulation();
+    runSimulation(CYCLES);
+    EXPECT_EQ(top_->a0, 31);   // 1 + 2 + 4 + 8 + 16, only if every wrong-path instruction is flushed
+}
+
 int main(int argc, char **argv)
 {
     testing::InitGoogleTest(&argc, argv);

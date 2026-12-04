@@ -9,3 +9,4 @@ main:
 
 finish:      # expected result is 4100
     bne     a0, zero, finish    # loop forever
+    
