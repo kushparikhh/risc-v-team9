@@ -29,6 +29,8 @@ module top #(
     logic ALUSrcAE, ALUSrcBE, RegWriteE, MemWriteE, JumpE, BranchE, JalrE;
     logic [1:0] ResultSrcE, PCSrcE;
     logic [3:0] ALUControlE;
+    logic [1:0] ForwardAE, ForwardBE;
+    logic [DATA_WIDTH-1:0] ForwardRD1E, ForwardRD2E, ForwardDataM;
 
     //Memory wires
     logic [DATA_WIDTH-1:0] PCPlus4M, ImmExtM, ALUResultM, ReadDataM, WriteDataM;
@@ -45,10 +47,6 @@ module top #(
     
     //Hazard signals in preparation for hazard unit module
     logic StallF, StallD, FlushD, FlushE;
-    assign StallF = 1'b0;
-    assign StallD = 1'b0;
-    assign FlushD = (PCSrcE != 2'b00);
-    assign FlushE = (PCSrcE != 2'b00);
     
     /* FETCH STAGE */
 
@@ -173,10 +171,25 @@ module top #(
 
     /* EXECUTE STAGE */
 
-    //ALU source muxes: SrcAE = rs1 or PC. SrcBE = rs2 or immediate
-    assign SrcAE = ALUSrcAE ? PCE : RD1E ;  //PC for auipc, otherwise rs1
+    //Forwarding muxes. Used to pick newest value of rs1/rs2
+    always_comb begin
+        case (ForwardAE)
+            2'b01: ForwardRD1E = ResultW;
+            2'b10: ForwardRD1E = ForwardDataM;
+            default: ForwardRD1E = RD1E;
+        endcase
+
+        case (ForwardBE)
+            2'b01: ForwardRD2E = ResultW;
+            2'b10: ForwardRD2E = ForwardDataM;
+            default: ForwardRD2E = RD2E;
+        endcase
+    end
+
+    //ALU source muxes are updated to use forwarded values
+    assign SrcAE = ALUSrcAE ? PCE : ForwardRD1E ;  //PC for auipc, otherwise rs1
     mux srcb_mux (
-        .in0(RD2E),
+        .in0(ForwardRD2E),
         .in1(ImmExtE),
         .sel(ALUSrcBE),
         .out(SrcBE)
@@ -191,8 +204,8 @@ module top #(
         .EQ(ZeroE)
     );
 
-    //Read data 2 is stored and used as the forwarded rs2 value once forwarding is added
-    assign WriteDataE = RD2E;
+    //Read data 2 is stored and used as the forwarded rs2 value
+    assign WriteDataE = ForwardRD2E;
 
     //Branch/jal target
     assign PCTargetE = PCE + ImmExtE;
@@ -250,6 +263,16 @@ module top #(
         .RD(ReadDataM)
     );
 
+
+    //Selects value to forward from Memory, therefore what this instruction will actually write
+    always_comb begin
+        case (ResultSrcM)
+            2'b10: ForwardDataM = PCPlus4M; //jal, jalr
+            2'b11: ForwardDataM = ImmExtM; //lui
+            default: ForwardDataM = ALUResultM; //ALU ops, auipc
+        endcase
+    end
+
     //MEM/WB pipeline register
     mem_wb_reg mem_wb_inst (
         .clk(clk),
@@ -280,5 +303,26 @@ module top #(
             default: ResultW = ALUResultW;
         endcase
     end
+
+    //Hazard unit. Able to handle forwarding, load-use stall and branch/fump flush
+    hazard_unit hazard_inst (
+        .Rs1E(Rs1E),
+        .Rs2E(Rs2E),
+        .RdM(RdM),
+        .RdW(RdW),
+        .RegWriteM(RegWriteM),
+        .RegWriteW(RegWriteW),
+        .Rs1D(Rs1D),
+        .Rs2D(Rs2D),
+        .RdE(RdE),
+        .ResultSrcE(ResultSrcE),
+        .PCSrcE(PCSrcE),
+        .ForwardAE(ForwardAE),
+        .ForwardBE(ForwardBE),
+        .StallF(StallF),
+        .StallD(StallD),
+        .FlushD(FlushD),
+        .FlushE(FlushE)
+    );
 
 endmodule
