@@ -46,5 +46,11 @@ module branch_predictor #(
                 counter[idx_e] <= counter[idx_e] - 1;
         end
     end
+
+    logic hit_f;
+    assign hit_f = valid[idx_f] && (tag[idx_f] == tag_f);
+    assign predict_taken  = hit_f && counter[idx_f][1];
+    assign predict_target = target[idx_f];
+
 endmodule
  
