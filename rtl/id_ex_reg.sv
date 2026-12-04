@@ -27,8 +27,8 @@ module id_ex_reg #(
     output logic JalrE,
 
     //Data Signals
-    input logic [DATA_WIDTH-1:0] RD1D,
-    input logic [DATA_WIDTH-1:0] RD2D,
+    input logic [DATA_WIDTH-1:0] RD1D, //Read data 1 in decode stage
+    input logic [DATA_WIDTH-1:0] RD2D, //Read data 2 inc decode stage
     input logic [DATA_WIDTH-1:0] PCD,
     input logic [DATA_WIDTH-1:0] ImmExtD,
     input logic [DATA_WIDTH-1:0] PCPlus4D,
@@ -37,8 +37,8 @@ module id_ex_reg #(
     input logic [4:0] Rs2D,
     input logic [4:0] RdD,
 
-    output logic [DATA_WIDTH-1:0] RD1E,
-    output logic [DATA_WIDTH-1:0] RD2E,
+    output logic [DATA_WIDTH-1:0] RD1E, //Read data 1 in execute stage
+    output logic [DATA_WIDTH-1:0] RD2E, //Read data 2 in execute stage
     output logic [DATA_WIDTH-1:0] PCE,
     output logic [DATA_WIDTH-1:0] ImmExtE,
     output logic [DATA_WIDTH-1:0] PCPlus4E,
