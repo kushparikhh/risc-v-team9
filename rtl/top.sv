@@ -10,7 +10,8 @@ module top #(
 );
 
     //Fetch wires
-    logic [DATA_WIDTH-1:0] PCF, PCPlus4F, InstrF;
+    logic [DATA_WIDTH-1:0] PCF, PCPlus4F, InstrF, PredictTargetF;
+    logic PredictTakenF;
 
     //Decode wires
     logic [DATA_WIDTH-1:0] PCD, PCPlus4D, InstrD, RD1D, RD2D, ImmExtD;
@@ -19,13 +20,14 @@ module top #(
     logic ALUSrcAD, ALUSrcBD, RegWriteD, MemWriteD, JumpD, BranchD, JalrD;
     logic [1:0] ResultSrcD;
     logic [3:0] ALUControlD;
+    logic PredTakenD;
 
     //Execute wires
     logic [DATA_WIDTH-1:0] PCE, PCPlus4E, ImmExtE, RD1E, RD2E;
     logic [DATA_WIDTH-1:0] SrcAE, SrcBE, ALUResultE, WriteDataE, PCTargetE;
     logic [4:0] Rs1E, Rs2E, RdE;
     logic [2:0] funct3E;
-    logic ZeroE, BranchTakenE;
+    logic ZeroE, BranchTakenE, PredTakenE;
     logic ALUSrcAE, ALUSrcBE, RegWriteE, MemWriteE, JumpE, BranchE, JalrE;
     logic [1:0] ResultSrcE, PCSrcE;
     logic [3:0] ALUControlE;
@@ -58,6 +60,9 @@ module top #(
         .PCSrcE(PCSrcE),
         .PCTargetE(PCTargetE),
         .ALUResultE(ALUResultE),
+        .PCPlus4E(PCPlus4E),
+        .PredictTakenF(PredictTakenF),
+        .PredictTargetF(PredictTargetF),
         .PCF(PCF),
         .PCPlus4F(PCPlus4F)
     );
@@ -65,6 +70,19 @@ module top #(
     imem imem_inst (
         .pc(PCF),
         .instr(InstrF)
+    );
+
+    //2-bit branch predictor + BTB: guesses in Fetch, learns in Execute
+    branch_predictor bp_inst (
+        .clk(clk),
+        .rst(rst),
+        .pc_f(PCF),
+        .predict_taken(PredictTakenF),
+        .predict_target(PredictTargetF),
+        .update_en(BranchE),
+        .pc_e(PCE),
+        .taken_e(BranchTakenE),
+        .target_e(PCTargetE)
     );
 
     //Update IF/ID pipeline register
@@ -76,9 +94,11 @@ module top #(
         .InstrF(InstrF),
         .PCF(PCF),
         .PCPlus4F(PCPlus4F),
+        .PredTakenF(PredictTakenF),
         .InstrD(InstrD),
         .PCD(PCD),
-        .PCPlus4D(PCPlus4D)
+        .PCPlus4D(PCPlus4D),
+        .PredTakenD(PredTakenD)
     );
 
     /* DECODE STAGE */
@@ -140,6 +160,7 @@ module top #(
         .JumpD(JumpD),
         .BranchD(BranchD),
         .JalrD(JalrD),
+        .PredTakenD(PredTakenD),
         .RegWriteE(RegWriteE),
         .ResultSrcE(ResultSrcE),
         .MemWriteE(MemWriteE),
@@ -149,6 +170,7 @@ module top #(
         .JumpE(JumpE),
         .BranchE(BranchE),
         .JalrE(JalrE),
+        .PredTakenE(PredTakenE),
         .RD1D(RD1D),
         .RD2D(RD2D),
         .PCD(PCD),
@@ -223,8 +245,10 @@ module top #(
         endcase
 
         if (JalrE) PCSrcE = 2'b10; //jalr: rs1 + imm
-        else if (JumpE || (BranchE && BranchTakenE)) PCSrcE = 2'b01; //jal or taken branch: PC + imm
-        else PCSrcE = 2'b00; //PC + 4
+        else if (JumpE) PCSrcE = 2'b01; //jal: PC + imm
+        else if (BranchE && BranchTakenE && !PredTakenE) PCSrcE = 2'b01; //taken but predicted not taken
+        else if (BranchE && !BranchTakenE && PredTakenE) PCSrcE = 2'b11; //predicted taken but not taken
+        else PCSrcE = 2'b00; //prediction correct, or not a branch
     end
 
     //Update EX/MEM pipeline register

@@ -9,9 +9,11 @@ module if_id_reg #(
     input logic [DATA_WIDTH-1:0] PCF,
     input logic [DATA_WIDTH-1:0] PCPlus4F,
     input logic [DATA_WIDTH-1:0] InstrF,
+    input logic PredTakenF,
     output logic [DATA_WIDTH-1:0] PCD,
     output logic [DATA_WIDTH-1:0] PCPlus4D,
-    output logic [DATA_WIDTH-1:0] InstrD
+    output logic [DATA_WIDTH-1:0] InstrD,
+    output logic PredTakenD
 );
 
     always_ff @(posedge clk, posedge rst) begin
@@ -19,11 +21,13 @@ module if_id_reg #(
             PCD <= 0;
             PCPlus4D <= 0;
             InstrD <= 0;
+            PredTakenD <= 0;
         end
         else if (en) begin //If en pass values through, else stall register
             PCD <= PCF;
             PCPlus4D <= PCPlus4F;
             InstrD <= InstrF;
+            PredTakenD <= PredTakenF;
         end
     end
 

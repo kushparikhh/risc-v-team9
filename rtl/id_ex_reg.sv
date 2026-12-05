@@ -16,6 +16,7 @@ module id_ex_reg #(
     input logic JumpD,
     input logic BranchD,
     input logic JalrD,
+    input logic PredTakenD,
     output logic RegWriteE,
     output logic [1:0] ResultSrcE,
     output logic MemWriteE,
@@ -25,6 +26,7 @@ module id_ex_reg #(
     output logic JumpE,
     output logic BranchE,
     output logic JalrE,
+    output logic PredTakenE,
 
     //Data Signals
     input logic [DATA_WIDTH-1:0] RD1D, //Read data 1 in decode stage
@@ -59,6 +61,7 @@ module id_ex_reg #(
             JumpE <= 0;
             BranchE <= 0;
             JalrE <= 0;
+            PredTakenE <= 0;
 
             RD1E <= 0;
             RD2E <= 0;
@@ -81,6 +84,7 @@ module id_ex_reg #(
             JumpE <= JumpD;
             BranchE <= BranchD;
             JalrE <= JalrD;
+            PredTakenE <= PredTakenD;
 
             //Data signals
             RD1E <= RD1D;

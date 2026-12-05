@@ -10,6 +10,9 @@ module pc_top #(
     input logic [1:0] PCSrcE, //branch decision from execure stage
     input logic [DATA_WIDTH-1:0] PCTargetE, //PCE + ImmExtE
     input logic [DATA_WIDTH-1:0] ALUResultE, //rs1 + imm, jalr target
+    input logic [DATA_WIDTH-1:0] PCPlus4E,
+    input logic PredictTakenF,
+    input logic [DATA_WIDTH-1:0] PredictTargetF,
     output logic [DATA_WIDTH-1:0] PCF, //To instruction memory
     output logic [DATA_WIDTH-1:0] PCPlus4F  //To IF/ID register
 );
@@ -19,12 +22,13 @@ module pc_top #(
     assign PCPlus4F = PCF + 4;
     
 
-    //3 to 1 mux to assign next PC value
+    //4 to 1 mux to assign next PC value
     always_comb begin
         case  (PCSrcE)
-            2'b00: PCNextF = PCPlus4F;
+            2'b00: PCNextF = PredictTakenF ? PredictTargetF : PCPlus4F; //follow the predictor
             2'b01: PCNextF = PCTargetE;
             2'b10: PCNextF = ALUResultE & ~32'd1; //jalr instruction, therefore clear bit 0
+            2'b11: PCNextF = PCPlus4E; //predicted taken but not taken
             default: PCNextF = PCPlus4F;
         endcase
     end
