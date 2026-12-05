@@ -1,6 +1,6 @@
 #include <cstdlib>
 #include <utility>
-
+#include <iostream>
 #include "cpu_testbench.h"
 
 #define CYCLES 10000
@@ -92,6 +92,23 @@ TEST_F(CpuTestbench, TestFlush)
     initSimulation();
     runSimulation(CYCLES);
     EXPECT_EQ(top_->a0, 31);   // 1 + 2 + 4 + 8 + 16, only if every wrong-path instruction is flushed
+}
+
+TEST_F(CpuTestbench, TestPdfCycles)
+{
+    setupTest("5_pdf");
+    setData("reference/gaussian.mem");
+    initSimulation();
+
+    int cycles = 0;
+    while (top_->a0 != 15363 && cycles < CYCLES * 100)
+    {
+        runSimulation(1);
+        cycles++;
+    }
+    std::cout << "pdf cycles: " << cycles << std::endl;
+
+    EXPECT_EQ(top_->a0, 15363);   // same answer as TestPdf, but also reports how long it took
 }
 
 int main(int argc, char **argv)
