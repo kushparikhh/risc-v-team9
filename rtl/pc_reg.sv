@@ -5,13 +5,14 @@ module pc_reg #(
 (
     input logic clk,
     input logic rst,
+    input logic en,
     input logic [DATA_WIDTH-1:0] pc_next,
     output logic [DATA_WIDTH-1:0] pc
 );
 
     always_ff @(posedge clk, posedge rst) begin
         if (rst) pc <= RESET_PC;
-        else pc <= pc_next;
+        else if (en) pc <= pc_next; //If enable == 1 then update pc, else it holds its value (stall)
     end
 
 endmodule
