@@ -4,6 +4,7 @@ module id_ex_reg #(
 )(
     input logic clk,
     input logic rst,
+    input logic en,  //StallE in top.sv, when equal to 0 register holds its current values (stalls)
     input logic flush, //FlushE in top.sv, when equal to one it turns this stage into a NOP (No Operation)
 
     //Control Signals
@@ -73,7 +74,7 @@ module id_ex_reg #(
             Rs2E <= 0;
             RdE <= 0;
         end
-        else begin
+        else if(en)begin
             //Control signals
             RegWriteE <= RegWriteD;
             ResultSrcE <= ResultSrcD;
