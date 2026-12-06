@@ -4,6 +4,7 @@ module ex_mem_reg #(
 )(
     input logic clk,
     input logic rst,
+    input logic en, //stall signal. When 0 register holds current values 
 
     //Control Signals
     input logic RegWriteE,
@@ -44,7 +45,7 @@ module ex_mem_reg #(
             funct3M <= 0;
             RdM <= 0;
         end
-        else begin
+        else if(en) begin
             //Control Signals
             RegWriteM <= RegWriteE;
             ResultSrcM <= ResultSrcE;
