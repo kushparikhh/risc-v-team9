@@ -1,7 +1,8 @@
+import numpy as np
+import matplotlib.pyplot as plt
 from sklearn.datasets import load_digits
 from sklearn.model_selection import train_test_split
 from sklearn.neural_network import MLPClassifier
-import numpy as np
 
 digits = load_digits()
 X = digits.data
@@ -37,3 +38,13 @@ def predict_int(X):
 
 print("shift:", shift)
 print("INT8 test accuracy:", np.mean(predict_int(X_test) == y_test))
+
+for i in range(5):
+    guess = predict_int(X_test[i:i+1])[0]
+    print("image", i, "answer:", y_test[i], "guess:", guess)
+    plt.subplot(1, 5, i + 1)
+    plt.imshow(X_test[i].reshape(8, 8), cmap="gray_r")
+    plt.title(f"guess {guess}")
+    plt.axis("off")
+
+plt.savefig("tinyml/test_guesses.png")
