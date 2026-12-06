@@ -18,6 +18,9 @@ module hazard_unit (
     //Flush input to resolve branch/jump in Execute
     input logic [1:0] PCSrcE,
 
+    // Stall pipeline to wait for data cache miss to resolve in Memory
+    input logic CacheStall,
+
     //Data Forwarding outputs
     //00 = register file, 01 = Writeback, 10 = Memory
     output logic [1:0] ForwardAE,
@@ -26,6 +29,12 @@ module hazard_unit (
     //Stall outputs
     output logic StallF,
     output logic StallD,
+
+
+    //New stall outputs needed for cache
+    output logic StallE,
+    output logic StallM,
+    output logic StallW,
 
     //Flush outputs
     output logic FlushD,
@@ -48,10 +57,16 @@ module hazard_unit (
     end
 
     //Load-use. Stall when load in Execute writes a register the instruction in Decode needs
+    //Updated for cache
     assign lwStall = (ResultSrcE == 2'b01) && (RdE != 0) && ((Rs1D == RdE) || (Rs2D == RdE));
-    assign StallF = lwStall; //Hold PC
-    assign StallD = lwStall; //Hold IF/ID
-    assign FlushD = (PCSrcE != 2'b00); //Taken branch/jump, therefore clear instruction in Decode
-    assign FlushE = lwStall || (PCSrcE != 2'b00); //NOP (no operation) into Execute on stall or taken branch/jump
+    assign StallF = lwStall | CacheStall; //Hold PC
+    assign StallD = lwStall | CacheStall; //Hold IF/ID
+    assign StallE = CacheStall;  //Hold ID/EX while cache fetches a block
+    assign StallM = CacheStall;  //Hold EX/MEM so the load stays in memory
+    assign StallW = CacheStall;  //Hold MEM/WB so forwarding from Writeback remains valid
+    assign FlushD = (PCSrcE != 2'b00) & ~CacheStall; //Taken branch/jump, therefore clear instruction in Decode
+    assign FlushE = (lwStall || (PCSrcE != 2'b00)) & ~CacheStall; //NOP (no operation) into Execute on stall or taken branch/jump
+
+       
 
 endmodule
