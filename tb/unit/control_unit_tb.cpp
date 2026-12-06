@@ -1,6 +1,8 @@
 /*
  *  Verifies the results of the control unit, exits with a 0 on success.
- *  Each test sets an opcode (plus funct3/funct7b5/Zero) and checks the control signals.
+ *  Each test sets an opcode (plus funct3/funct7b5) and checks the control signals.
+ *  Updated to work with the pipelined version. Branch decisions are made in Execute 
+ *  Stage so CU only outputs corresponding flags
  */
 
 #include "base_testbench.h"
@@ -17,8 +19,7 @@ protected:
         top->op = 0;
         top->funct3 = 0;
         top->funct7b5 = 0;
-        top->Zero = 0;
-        //output PCSrc, ResultSrc, MemWrite, ALUControl, ALUSrcA, ALUSrcB, ImmSrc, RegWrite
+        //output ResultSrc, MemWrite, ALUControl, ALUSrcA, ALUSrcB, ImmSrc, RegWrite, Branch, Jump, Jalr
     }
 };
 
@@ -35,7 +36,8 @@ TEST_F(ControlUnitTestbench, LoadTest)
     EXPECT_EQ(top->ResultSrc, 0b01);
     EXPECT_EQ(top->MemWrite, 0);
     EXPECT_EQ(top->ALUControl, 0b0000);
-    EXPECT_EQ(top->PCSrc, 0b00);
+    EXPECT_EQ(top->Branch, 0);
+    EXPECT_EQ(top->Jump, 0);
 }
 
 TEST_F(ControlUnitTestbench, StoreTest)
@@ -86,44 +88,51 @@ TEST_F(ControlUnitTestbench, AddiNotSubTest)
     EXPECT_EQ(top->ALUSrcB, 1);
 }
 
-TEST_F(ControlUnitTestbench, BeqTest)
+TEST_F(ControlUnitTestbench, BranchTest)
 {
-    // 1. beq, registers not equal (Zero = 0)
+    // 1. beq: opcode 1100011, funct3 000
     top->op = 0b1100011;
     top->funct3 = 0b000;
-    top->Zero = 0;
     top->eval();
 
-    // 2. Check: not taken, no register write, B-type immediate
-    EXPECT_EQ(top->PCSrc, 0b00);
+    // 2. Check: branch flag set, no register write, B-type immediate, ALU subtracts
+    EXPECT_EQ(top->Branch, 1);
+    EXPECT_EQ(top->Jump, 0);
+    EXPECT_EQ(top->Jalr, 0);
     EXPECT_EQ(top->RegWrite, 0);
+    EXPECT_EQ(top->MemWrite, 0);
     EXPECT_EQ(top->ImmSrc, 0b010);
+    EXPECT_EQ(top->ALUControl, 0b0001);
 
-    // 3. Registers equal (Zero = 1)
-    top->Zero = 1;
+    // 3. bne also uses sub
+    top->funct3 = 0b001;
     top->eval();
 
-    // 4. Check: taken
-    EXPECT_EQ(top->PCSrc, 0b01);
+    // 4. Check
+    EXPECT_EQ(top->Branch, 1);
+    EXPECT_EQ(top->ALUControl, 0b0001);
 }
 
-TEST_F(ControlUnitTestbench, BneTest)
+TEST_F(ControlUnitTestbench, BranchCompareOpTest)
 {
-    // 1. bne, registers equal (Zero = 1)
+    // 1. blt / bge use slt
     top->op = 0b1100011;
-    top->funct3 = 0b001;
-    top->Zero = 1;
+    top->funct3 = 0b100;
     top->eval();
+    EXPECT_EQ(top->ALUControl, 0b1000);
 
-    // 2. Check: not taken
-    EXPECT_EQ(top->PCSrc, 0b00);
-
-    // 3. Registers not equal (Zero = 0)
-    top->Zero = 0;
+    top->funct3 = 0b101;
     top->eval();
+    EXPECT_EQ(top->ALUControl, 0b1000);
 
-    // 4. Check: taken
-    EXPECT_EQ(top->PCSrc, 0b01);
+    // 2. bltu / bgeu use sltu
+    top->funct3 = 0b110;
+    top->eval();
+    EXPECT_EQ(top->ALUControl, 0b1001);
+
+    top->funct3 = 0b111;
+    top->eval();
+    EXPECT_EQ(top->ALUControl, 0b1001);
 }
 
 TEST_F(ControlUnitTestbench, JalJalrTest)
@@ -132,8 +141,10 @@ TEST_F(ControlUnitTestbench, JalJalrTest)
     top->op = 0b1101111;
     top->eval();
 
-    // 2. Check: jump to PC+imm, save PC+4, J-type immediate
-    EXPECT_EQ(top->PCSrc, 0b01);
+    // 2. Check: jump (not jalr), save PC+4, J-type immediate
+    EXPECT_EQ(top->Jump, 1);
+    EXPECT_EQ(top->Jalr, 0);
+    EXPECT_EQ(top->Branch, 0);
     EXPECT_EQ(top->ResultSrc, 0b10);
     EXPECT_EQ(top->RegWrite, 1);
     EXPECT_EQ(top->ImmSrc, 0b011);
@@ -142,8 +153,9 @@ TEST_F(ControlUnitTestbench, JalJalrTest)
     top->op = 0b1100111;
     top->eval();
 
-    // 4. Check: jump to ALU result, save PC+4
-    EXPECT_EQ(top->PCSrc, 0b10);
+    // 4. Check: jump to ALU result (Jalr flag), save PC+4
+    EXPECT_EQ(top->Jump, 1);
+    EXPECT_EQ(top->Jalr, 1);
     EXPECT_EQ(top->ResultSrc, 0b10);
     EXPECT_EQ(top->ALUSrcB, 1);
 }
