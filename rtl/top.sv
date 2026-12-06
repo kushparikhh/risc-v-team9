@@ -48,7 +48,14 @@ module top #(
     logic [1:0] ResultSrcW;
     
     //Hazard signals in preparation for hazard unit module
-    logic StallF, StallD, FlushD, FlushE;
+    //(Cache also inlcluded)
+    logic StallF, StallD, StallE, StallM, StallW, FlushD, FlushE;
+
+    //Data cache signals
+    logic MemReadM, CacheStall, CacheReq, CacheReady;
+    logic [DATA_WIDTH-1:0] MemA, MemWD, MemRD;
+    logic MemWE;
+    logic [2:0] MemFunct3;
     
     /* FETCH STAGE */
 
@@ -79,7 +86,7 @@ module top #(
         .pc_f(PCF),
         .predict_taken(PredictTakenF),
         .predict_target(PredictTargetF),
-        .update_en(BranchE),
+        .update_en(BranchE & ~StallE),
         .pc_e(PCE),
         .taken_e(BranchTakenE),
         .target_e(PCTargetE)
@@ -149,6 +156,7 @@ module top #(
     //Update ID/EX pipeline register
     id_ex_reg id_ex_inst (
         .clk(clk),
+        .en(~StallE),
         .rst(rst),
         .flush(FlushE),
         .RegWriteD(RegWriteD),
@@ -255,6 +263,7 @@ module top #(
     ex_mem_reg ex_mem_inst (
         .clk(clk),
         .rst(rst),
+        .en(~StallM),
         .RegWriteE(RegWriteE),
         .ResultSrcE(ResultSrcE),
         .MemWriteE(MemWriteE),
@@ -277,14 +286,38 @@ module top #(
 
     /* MEMORY STAGE */
 
-    //Data Memory
+    //Check if the instruction in Memory is a load
+    assign MemReadM = (ResultSrcM == 2'b01);
+
+    //Send a request for any load or store and stall until ready
+    assign CacheReq   = MemReadM | MemWriteM;
+    assign CacheStall = CacheReq & ~CacheReady;
+
+    data_cache data_cache_inst (
+        .clk(clk),
+        .rst(rst),
+        .req(CacheReq),
+        .write_enable(MemWriteM),
+        .address(ALUResultM),
+        .funct3(funct3M),
+        .write_data(WriteDataM),
+        .read_data(ReadDataM),
+        .ready(CacheReady),
+        .memory_address(MemA),
+        .memory_write_enable(MemWE),
+        .memory_write_data(MemWD),
+        .memory_funct3(MemFunct3),
+        .memory_read_data(MemRD)
+    );
+
+    //Data memory is accessed through the cache
     data_mem data_mem_inst (
         .clk(clk),
-        .WE(MemWriteM),
-        .funct3(funct3M),
-        .A(ALUResultM),
-        .WD(WriteDataM),
-        .RD(ReadDataM)
+        .WE(MemWE),
+        .funct3(MemFunct3),
+        .A(MemA),
+        .WD(MemWD),
+        .RD(MemRD)
     );
 
 
@@ -301,6 +334,7 @@ module top #(
     mem_wb_reg mem_wb_inst (
         .clk(clk),
         .rst(rst),
+        .en(~StallW),
         .RegWriteM(RegWriteM),
         .ResultSrcM(ResultSrcM),
         .RegWriteW(RegWriteW),
@@ -341,10 +375,14 @@ module top #(
         .RdE(RdE),
         .ResultSrcE(ResultSrcE),
         .PCSrcE(PCSrcE),
+        .CacheStall(CacheStall),
         .ForwardAE(ForwardAE),
         .ForwardBE(ForwardBE),
         .StallF(StallF),
         .StallD(StallD),
+        .StallE(StallE),
+        .StallM(StallM),
+        .StallW(StallW),
         .FlushD(FlushD),
         .FlushE(FlushE)
     );
