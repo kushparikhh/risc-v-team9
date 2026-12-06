@@ -4,6 +4,7 @@ module mem_wb_reg #(
 )(
     input logic clk,
     input logic rst,
+    input logic en, //stall signal. When 0 register holds current values 
 
     //Control Signals
     input logic RegWriteM,
@@ -38,7 +39,7 @@ module mem_wb_reg #(
             ImmExtW <= 0;
             RdW <= 0;
         end
-        else begin
+        else if(en) begin
             //Control Signals
             RegWriteW <= RegWriteM;
             ResultSrcW <= ResultSrcM;
