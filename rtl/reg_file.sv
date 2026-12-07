@@ -16,7 +16,7 @@ module reg_file #(
     //creating 32 registers with a 32 bit address
     logic [DATA_WIDTH-1:0] reg_array [2**ADDRESS_WIDTH-1:0];
 
-    always_ff @(posedge clk) begin
+    always_ff @(negedge clk) begin
         if (WE3 == 1'b1)
             reg_array[A3] <= WD3;
     end
