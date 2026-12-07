@@ -51,7 +51,8 @@ TEST_F(CpuTestbench, TestBranches)
     setupTest("6_branches");
     initSimulation();
     runSimulation(CYCLES);
-    EXPECT_EQ(top_->a0, 255);   // 8 branch checks, each adds a power of 2
+    EXPECT_EQ(top_->a0, 255);  
+    // 8 branch checks, each adds a power of 2
 }
 
 TEST_F(CpuTestbench, TestLoadStore)
@@ -101,6 +102,15 @@ TEST_F(CpuTestbench, TestCache)
     initSimulation();
     runSimulation(CYCLES);
     EXPECT_EQ(top_->a0, 15);   // 4 cache checks, each adds a power of 2
+}
+
+TEST_F(CpuTestbench, TestTinyML)
+{
+    setupTest("13_tinyml");
+    setData("reference/tinyml.mem");
+    initSimulation();
+    runSimulation(CYCLES * 10);
+    EXPECT_EQ(top_->a0, 9);   // 9 of the 10 test images guessed right, same as python
 }
 
 
