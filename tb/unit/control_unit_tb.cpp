@@ -16,7 +16,7 @@ protected:
     {
         top->op = 0;
         top->funct3 = 0;
-        top->funct7b5 = 0;
+        top->funct7 = 0;
         top->Zero = 0;
         //output PCSrc, ResultSrc, MemWrite, ALUControl, ALUSrcA, ALUSrcB, ImmSrc, RegWrite
     }
@@ -54,10 +54,10 @@ TEST_F(ControlUnitTestbench, StoreTest)
 
 TEST_F(ControlUnitTestbench, RTypeAddSubTest)
 {
-    // 1. add: opcode 0110011, funct3 000, funct7b5 0
+    // 1. add: opcode 0110011, funct3 000, funct7 0
     top->op = 0b0110011;
     top->funct3 = 0b000;
-    top->funct7b5 = 0;
+    top->funct7 = 0b0000000;
     top->eval();
 
     // 2. Check: add, use register not immediate
@@ -65,8 +65,8 @@ TEST_F(ControlUnitTestbench, RTypeAddSubTest)
     EXPECT_EQ(top->ALUSrcB, 0);
     EXPECT_EQ(top->ALUControl, 0b0000);
 
-    // 3. sub: same but funct7b5 = 1
-    top->funct7b5 = 1;
+    // 3. sub: same opcode and funct3 as add, but funct7 = 0100000
+    top->funct7 = 0b0100000;
     top->eval();
 
     // 4. Check
@@ -78,7 +78,7 @@ TEST_F(ControlUnitTestbench, AddiNotSubTest)
     // 1. addi with a negative immediate: bit 30 of the imm is 1, so funct7b5 = 1
     top->op = 0b0010011;
     top->funct3 = 0b000;
-    top->funct7b5 = 1;
+    top->funct7 = 0b0100000; // addi with instruction bit 30 set
     top->eval();
 
     // 2. Check: must still be add, not sub
@@ -182,6 +182,32 @@ TEST_F(ControlUnitTestbench, AuipcTest)
 
     // 4. Check
     EXPECT_EQ(top->ALUSrcA, 0);
+}
+
+TEST_F(ControlUnitTestbench, MExtensionDecodeTest)
+{
+    // All M-extension instructions use the R-type opcode
+    // and funct7 = 0000001
+    top->op = 0b0110011;
+    top->funct7 = 0b0000001;
+
+    // Check that each funct3 selects the correct ALU operation
+    for (int i = 0; i < 8; i++) {
+        top->funct3 = i;
+        top->eval();
+
+        // M-extension ALU controls range from 01010 to 10001
+        EXPECT_EQ(top->ALUControl, 10 + i);
+
+        // Results must be written to a register
+        EXPECT_EQ(top->RegWrite, 1);
+
+        // Both operands come from registers
+        EXPECT_EQ(top->ALUSrcB, 0);
+
+        // No memory write
+        EXPECT_EQ(top->MemWrite, 0);
+    }
 }
 
 int main(int argc, char **argv)

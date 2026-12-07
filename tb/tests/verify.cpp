@@ -94,6 +94,14 @@ TEST_F(CpuTestbench, TestFlush)
     EXPECT_EQ(top_->a0, 31);   // 1 + 2 + 4 + 8 + 16, only if every wrong-path instruction is flushed
 }
 
+TEST_F(CpuTestbench, TestMExtension)
+{
+    setupTest("12_m_extension");
+    initSimulation();
+    runSimulation(CYCLES);
+    EXPECT_EQ(top_->a0, 255); // All eight M-extension checks passed
+}
+
 int main(int argc, char **argv)
 {
     testing::InitGoogleTest(&argc, argv);

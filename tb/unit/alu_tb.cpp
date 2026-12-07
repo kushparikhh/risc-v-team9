@@ -173,6 +173,138 @@ TEST_F(AluTestbench, ShiftUsesLow5BitsTest)
     top->eval();
     EXPECT_EQ(top->ALUout, 2);
 }
+// Test multiplication: return the lower 32 bits
+TEST_F(AluTestbench, MulWorksTest)
+{
+    top->ALUop1 = 20;
+    top->ALUop2 = 6;
+    top->ALUctrl = 0b01010; // mul
+
+    top->eval();
+
+    EXPECT_EQ(top->ALUout, 120);
+}
+
+// Test signed multiplication: return the upper 32 bits
+TEST_F(AluTestbench, MulhWorksTest)
+{
+    top->ALUop1 = 0x80000000; // -2147483648
+    top->ALUop2 = 2;
+    top->ALUctrl = 0b01011; // mulh
+
+    top->eval();
+
+    EXPECT_EQ(top->ALUout, 0xFFFFFFFF);
+}
+
+TEST_F(AluTestbench, MulhsuWorksTest)
+{
+    top->ALUop1 = 0xFFFFFFFE; // -2 signed
+    top->ALUop2 = 0xFFFFFFFF; // 4294967295 unsigned
+    top->ALUctrl = 0b01100;   // mulhsu
+
+    top->eval();
+
+    EXPECT_EQ(top->ALUout, 0xFFFFFFFE);
+}
+
+TEST_F(AluTestbench, MulhuWorksTest)
+{
+    top->ALUop1 = 0xFFFFFFFF; // 4294967295 unsigned
+    top->ALUop2 = 0xFFFFFFFF; // 4294967295 unsigned
+    top->ALUctrl = 0b01101;   // mulhu
+
+    top->eval();
+
+    EXPECT_EQ(top->ALUout, 0xFFFFFFFE);
+}
+
+TEST_F(AluTestbench, DivWorksTest)
+{
+    top->ALUop1 = 0xFFFFFFEC; // -20
+    top->ALUop2 = 6;
+    top->ALUctrl = 0b01110;   // div
+
+    top->eval();
+
+    EXPECT_EQ(top->ALUout, 0xFFFFFFFD); // -3
+}
+
+TEST_F(AluTestbench, DivuWorksTest)
+{
+    top->ALUop1 = 0xFFFFFFFF; // 4294967295 unsigned
+    top->ALUop2 = 2;
+    top->ALUctrl = 0b01111;   // divu
+
+    top->eval();
+
+    EXPECT_EQ(top->ALUout, 0x7FFFFFFF);
+}
+
+TEST_F(AluTestbench, RemWorksTest)
+{
+    top->ALUop1 = 0xFFFFFFEC; // -20
+    top->ALUop2 = 6;
+    top->ALUctrl = 0b10000;   // rem
+
+    top->eval();
+
+    EXPECT_EQ(top->ALUout, 0xFFFFFFFE); // -2
+}
+
+TEST_F(AluTestbench, RemuWorksTest)
+{
+    top->ALUop1 = 0xFFFFFFFF;
+    top->ALUop2 = 2;
+    top->ALUctrl = 0b10001;   // remu
+
+    top->eval();
+
+    EXPECT_EQ(top->ALUout, 1);
+}
+
+TEST_F(AluTestbench, DivisionByZeroTest)
+{
+    top->ALUop1 = 20;
+    top->ALUop2 = 0;
+
+    // Signed division by zero
+    top->ALUctrl = 0b01110;
+    top->eval();
+    EXPECT_EQ(top->ALUout, 0xFFFFFFFF);
+
+    // Unsigned division by zero
+    top->ALUctrl = 0b01111;
+    top->eval();
+    EXPECT_EQ(top->ALUout, 0xFFFFFFFF);
+
+    // Signed remainder by zero
+    top->ALUctrl = 0b10000;
+    top->eval();
+    EXPECT_EQ(top->ALUout, 20);
+
+    // Unsigned remainder by zero
+    top->ALUctrl = 0b10001;
+    top->eval();
+    EXPECT_EQ(top->ALUout, 20);
+}
+
+TEST_F(AluTestbench, SignedDivisionOverflowTest)
+{
+    top->ALUop1 = 0x80000000; // -2147483648
+    top->ALUop2 = 0xFFFFFFFF; // -1
+
+    // Signed division overflow
+    top->ALUctrl = 0b01110;
+    top->eval();
+    EXPECT_EQ(top->ALUout, 0x80000000);
+
+    // Signed remainder overflow
+    top->ALUctrl = 0b10000;
+    top->eval();
+    EXPECT_EQ(top->ALUout, 0);
+}
+
 
 int main(int argc, char **argv)
 {
