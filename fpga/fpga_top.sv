@@ -43,7 +43,12 @@ module fpga_top (
         .clk(clk_cpu),
         .rst(rst_cpu),
         .trigger(1'b0), //F1 starts automatically after reset
-        .a0(a0)
+        .a0(a0),
+        .MMIO_addr(),
+        .MMIO_wdata(),
+        .MMIO_we(),
+        .MMIO_re(),
+        .MMIO_rdata(32'b0)
     );
 
     assign led = a0[7:0];

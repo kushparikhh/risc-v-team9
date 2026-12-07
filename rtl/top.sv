@@ -8,7 +8,14 @@ module top #(
     input logic clk,
     input logic rst,
     input logic trigger, 
-    output logic [DATA_WIDTH-1:0] a0
+    output logic [DATA_WIDTH-1:0] a0,
+
+    //Memory-Mapped IO ports - Loads/Stores addressed from  0xFFFF0000 to 0xFFFFFFFF go to peripherals, not data memory
+    output logic [DATA_WIDTH-1:0] MMIO_addr, //Access address
+    output logic [DATA_WIDTH-1:0] MMIO_wdata, //Data being stored
+    output logic MMIO_we, //Write Enable, therefore store to an MMIO register this cycle
+    output logic MMIO_re, //Read Enable, therefore load from an MMIO register this cycle
+    input logic [DATA_WIDTH-1:0] MMIO_rdata //Data returned by peripheral
 );
 
     //Fetch wires
@@ -40,6 +47,8 @@ module top #(
     logic [2:0] funct3M;
     logic RegWriteM, MemWriteM;
     logic [1:0] ResultSrcM;
+    logic [DATA_WIDTH-1:0] DataMemRDM; //Data memory output before the MMIO select
+    logic IsMMIOM;
 
     //Writeback wires
     logic [DATA_WIDTH-1:0] PCPlus4W, ImmExtW, ALUResultW, ReadDataW, ResultW;
@@ -262,13 +271,20 @@ module top #(
     .ADDRESS_WIDTH(DATA_MEM_ADDRESS_WIDTH)
     ) data_mem_inst (
         .clk(clk),
-        .WE(MemWriteM),
+        .WE(MemWriteM & ~IsMMIOM), //Prevents wreiting to data memory for MMIO store instructions
         .funct3(funct3M),
         .A(ALUResultM),
         .WD(WriteDataM),
-        .RD(ReadDataM)
+        .RD(DataMemRDM)
     );
 
+    //Memory-mapped I/O space is the top 64 KB of the address space (0xFFFF0000-0xFFFFFFFF)
+    assign IsMMIOM = (ALUResultM[31:16] == 16'hFFFF);
+    assign MMIO_addr = ALUResultM;
+    assign MMIO_wdata = WriteDataM;
+    assign MMIO_we = MemWriteM & IsMMIOM;
+    assign MMIO_re = (ResultSrcM == 2'b01) & IsMMIOM; //Load instruction (ResultSrc = memory) to the MMIO range
+    assign ReadDataM = IsMMIOM ? MMIO_rdata : DataMemRDM; //Loads read the peripheral instead of memory
 
     //Selects value to forward from Memory, therefore what this instruction will actually write
     always_comb begin
