@@ -1,8 +1,10 @@
 /* verilator lint_off UNUSED */
 //Pipelined top level
 module top #(
-    parameter DATA_WIDTH = 32
-) (
+    parameter DATA_WIDTH = 32,
+    parameter DATA_MEM_ADDRESS_WIDTH = 17, // 127KB for simulation
+    parameter IMEM_FILE = "program.hex" //instruction memory contents
+)(
     input logic clk,
     input logic rst,
     input logic trigger, 
@@ -62,7 +64,9 @@ module top #(
         .PCPlus4F(PCPlus4F)
     );
 
-    imem imem_inst (
+    imem #(
+        .MEM_FILE(IMEM_FILE)
+    )imem_inst (
         .pc(PCF),
         .instr(InstrF)
     );
@@ -254,7 +258,9 @@ module top #(
     /* MEMORY STAGE */
 
     //Data Memory
-    data_mem data_mem_inst (
+    data_mem #(
+    .ADDRESS_WIDTH(DATA_MEM_ADDRESS_WIDTH)
+    ) data_mem_inst (
         .clk(clk),
         .WE(MemWriteM),
         .funct3(funct3M),

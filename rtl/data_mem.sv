@@ -16,12 +16,17 @@ module data_mem #(
     logic [7:0] ram_array [2**ADDRESS_WIDTH-1:0];
     logic [ADDRESS_WIDTH-1:0] addr;
 
-    assign addr = A[ADDRESS_WIDTH-1:0];
+    
 
+    assign addr = A[ADDRESS_WIDTH-1:0];
     // test data goes in at 0x10000
-    initial begin
-        $readmemh("data.hex", ram_array, 17'h10000);
-    end
+    generate 
+        if (ADDRESS_WIDTH == 17) begin : g_load_data
+            initial begin
+                $readmemh("data.hex", ram_array, 17'h10000);
+            end
+        end
+    endgenerate
 
     // reading
     // word joins 4 bytes, lowest byte first (little-endian)
