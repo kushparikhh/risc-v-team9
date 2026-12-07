@@ -174,6 +174,25 @@ TEST_F(AluTestbench, ShiftUsesLow5BitsTest)
     EXPECT_EQ(top->ALUout, 2);
 }
 
+TEST_F(AluTestbench, Mac4Test)
+{
+    top->ALUop1 = 0x01010101;
+    top->ALUop2 = 0x02020202;
+    top->ALUctrl = 0b1010;       // mac4
+    top->eval();
+    EXPECT_EQ(top->ALUout, 8);   // 1*2 four times
+}
+
+//Negative test is needed to test for signed numbers in alu
+TEST_F(AluTestbench, Mac4NegativeTest)
+{
+    top->ALUop1 = 0x000000FF;   
+    top->ALUop2 = 0x00000005;
+    top->ALUctrl = 0b1010;                // mac4
+    top->eval();
+    EXPECT_EQ(top->ALUout, 0xFFFFFFFB);   // -5
+}
+
 int main(int argc, char **argv)
 {
     top = new Vdut;
