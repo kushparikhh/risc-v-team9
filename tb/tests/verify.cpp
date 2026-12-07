@@ -121,6 +121,15 @@ TEST_F(CpuTestbench, TestPdfCycles)
     EXPECT_EQ(top_->a0, 15363);   // same answer as TestPdf, but also reports how long it took
 }
 
+TEST_F(CpuTestbench, TestMExtension)
+{
+    setupTest("13_m_extension");
+    initSimulation();
+    runSimulation(CYCLES);
+
+    EXPECT_EQ(top_->a0, 255);
+}
+
 int main(int argc, char **argv)
 {
     testing::InitGoogleTest(&argc, argv);

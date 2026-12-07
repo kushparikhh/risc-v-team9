@@ -19,7 +19,7 @@ module top #(
     logic [2:0] ImmSrcD, funct3D;
     logic ALUSrcAD, ALUSrcBD, RegWriteD, MemWriteD, JumpD, BranchD, JalrD;
     logic [1:0] ResultSrcD;
-    logic [3:0] ALUControlD;
+    logic [4:0] ALUControlD;
     logic PredTakenD;
 
     //Execute wires
@@ -30,7 +30,7 @@ module top #(
     logic ZeroE, BranchTakenE, PredTakenE;
     logic ALUSrcAE, ALUSrcBE, RegWriteE, MemWriteE, JumpE, BranchE, JalrE;
     logic [1:0] ResultSrcE, PCSrcE;
-    logic [3:0] ALUControlE;
+    logic [4:0] ALUControlE;
     logic [1:0] ForwardAE, ForwardBE;
     logic [DATA_WIDTH-1:0] ForwardRD1E, ForwardRD2E, ForwardDataM;
 
@@ -120,7 +120,7 @@ module top #(
     control_unit control_inst (
         .op(InstrD[6:0]),
         .funct3(funct3D),
-        .funct7b5(InstrD[30]),
+        .funct7(InstrD[31:25]),
         .ResultSrc(ResultSrcD),
         .MemWrite(MemWriteD),
         .ALUControl(ALUControlD),

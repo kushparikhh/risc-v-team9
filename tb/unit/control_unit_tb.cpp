@@ -1,6 +1,6 @@
 /*
  *  Verifies the results of the control unit, exits with a 0 on success.
- *  Each test sets an opcode (plus funct3/funct7b5) and checks the control signals.
+ *  Each test sets an opcode (plus funct3/funct7) and checks the control signals.
  *  Updated to work with the pipelined version. Branch decisions are made in Execute 
  *  Stage so CU only outputs corresponding flags
  */
@@ -18,7 +18,7 @@ protected:
     {
         top->op = 0;
         top->funct3 = 0;
-        top->funct7b5 = 0;
+        top->funct7 = 0;
         //output ResultSrc, MemWrite, ALUControl, ALUSrcA, ALUSrcB, ImmSrc, RegWrite, Branch, Jump, Jalr
     }
 };
@@ -56,10 +56,10 @@ TEST_F(ControlUnitTestbench, StoreTest)
 
 TEST_F(ControlUnitTestbench, RTypeAddSubTest)
 {
-    // 1. add: opcode 0110011, funct3 000, funct7b5 0
+    // 1. add: opcode 0110011, funct3 000, funct7 0
     top->op = 0b0110011;
     top->funct3 = 0b000;
-    top->funct7b5 = 0;
+    top->funct7 = 0;
     top->eval();
 
     // 2. Check: add, use register not immediate
@@ -67,8 +67,8 @@ TEST_F(ControlUnitTestbench, RTypeAddSubTest)
     EXPECT_EQ(top->ALUSrcB, 0);
     EXPECT_EQ(top->ALUControl, 0b0000);
 
-    // 3. sub: same but funct7b5 = 1
-    top->funct7b5 = 1;
+    // 3. sub: same but funct7[5] = 1
+    top->funct7 = 0b0100000;
     top->eval();
 
     // 4. Check
@@ -77,10 +77,11 @@ TEST_F(ControlUnitTestbench, RTypeAddSubTest)
 
 TEST_F(ControlUnitTestbench, AddiNotSubTest)
 {
-    // 1. addi with a negative immediate: bit 30 of the imm is 1, so funct7b5 = 1
+    // 1. addi with instruction bit 30 set (funct7[5] = 1)
+    // This must still decode as addition, not subtraction
     top->op = 0b0010011;
     top->funct3 = 0b000;
-    top->funct7b5 = 1;
+    top->funct7 = 0b0100000;
     top->eval();
 
     // 2. Check: must still be add, not sub
@@ -194,6 +195,25 @@ TEST_F(ControlUnitTestbench, AuipcTest)
 
     // 4. Check
     EXPECT_EQ(top->ALUSrcA, 0);
+}
+
+TEST_F(ControlUnitTestbench, MExtensionDecodeTest)
+{
+    // All M-extension instructions use the R-type opcode
+    // and funct7 = 0000001
+    top->op = 0b0110011;
+    top->funct7 = 0b0000001;
+
+    // Check all eight M-extension operations
+    for (int i = 0; i < 8; i++) {
+        top->funct3 = i;
+        top->eval();
+
+        EXPECT_EQ(top->ALUControl, 10 + i);
+        EXPECT_EQ(top->RegWrite, 1);
+        EXPECT_EQ(top->ALUSrcB, 0);
+        EXPECT_EQ(top->MemWrite, 0);
+    }
 }
 
 int main(int argc, char **argv)
