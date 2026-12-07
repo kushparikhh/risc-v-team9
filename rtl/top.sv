@@ -23,7 +23,7 @@ module top #(
     logic                   ALUSrcA, ALUSrcB, MemWrite, RegWrite;
     logic [1:0]             ResultSrc;
     logic [2:0]             ImmSrc;
-    logic [3:0]             ALUControl;
+    logic [4:0]             ALUControl;
 
      //PC block: holds the PC and picks the next one (+4, branch/jal, jalr)
      pc_top pc_inst (
@@ -45,7 +45,7 @@ module top #(
          control_unit control_inst (
         .op(Instr[6:0]),
         .funct3(Instr[14:12]),
-        .funct7b5(Instr[30]),
+        .funct7(Instr[31:25]),
         .Zero(Zero),
         .PCSrc(PCSrc), 
         .ResultSrc(ResultSrc),
