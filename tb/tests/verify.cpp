@@ -94,6 +94,16 @@ TEST_F(CpuTestbench, TestFlush)
     EXPECT_EQ(top_->a0, 31);   // 1 + 2 + 4 + 8 + 16, only if every wrong-path instruction is flushed
 }
 
+
+TEST_F(CpuTestbench, TestCache)
+{
+    setupTest("12_cache");
+    initSimulation();
+    runSimulation(CYCLES);
+    EXPECT_EQ(top_->a0, 15);   // 4 cache checks, each adds a power of 2
+}
+
+
 TEST_F(CpuTestbench, TestPdfCycles)
 {
     setupTest("5_pdf");
