@@ -20,7 +20,7 @@ module icache (
     logic [4:0]   Set;
     logic [1:0]   BlockOff;
 
-    logic [31:0]  DataArr [1:0][31:0][3:0];     // [way][set][word]
+    logic [31:0]  DataArr [1:0][31:0][3:0];     //[way][set][word]
     logic [22:0]  TagArr  [1:0][31:0];
     logic [31:0]  V0;
     logic [31:0]  V1;
@@ -56,6 +56,7 @@ module icache (
 
     // counter
     always_ff @(posedge clk)
+
         if (rst | current_state==IDLE)  count <= 2'b0;
         else if (current_state==FETCH)  count <= count + 2'b1;
 
@@ -74,8 +75,8 @@ module icache (
     // U starts at 0 and flips after every use, so an empty way is always filled first
     always_ff @(posedge clk)
         if (rst) begin
+             V1 <= 32'b0;
             V0 <= 32'b0;
-            V1 <= 32'b0;
             U  <= 32'b0;
             end
         else if (current_state==FETCH) begin
@@ -85,8 +86,10 @@ module icache (
                 U[Set] <= ~U[Set];
                 end
             end
-        else if (Hit0==1'b1) U[Set] <= 1'b1;
+
         else if (Hit1==1'b1) U[Set] <= 1'b0;
+        else if (Hit0==1'b1) U[Set] <= 1'b1;
+       
 
 endmodule
 
