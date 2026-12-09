@@ -5,6 +5,7 @@ module branch_predictor #(
     input  logic         rst, 
 
     //predict (Fetch)
+    /* verilator lint_off UNUSED */
     input  logic [31:0] pc_f,
     output logic        predict_taken,
     output logic [31:0] predict_target,
@@ -14,12 +15,13 @@ module branch_predictor #(
     input  logic [31:0] pc_e,
     input  logic        taken_e,
     input  logic [31:0] target_e
+    /* verilator lint_on UNUSED */
 );
 
-    logic                valid   [16]; 
-    logic [25:0]         tag     [16];
-    logic [31:0]         target  [16];
-    logic [1:0]          counter [16];
+    logic                valid   [ENTRIES]; 
+    logic [25:0]         tag     [ENTRIES];
+    logic [31:0]         target  [ENTRIES];
+    logic [1:0]          counter [ENTRIES];
 
     logic [3:0]          idx_f, idx_e;
     logic [25:0]         tag_f, tag_e;
@@ -29,9 +31,9 @@ module branch_predictor #(
     assign idx_e = pc_e[5:2];
     assign tag_e = pc_e[31:6];
 
-    always_ff @(posedge clk) begin
+    always_ff @(posedge clk, posedge rst) begin
         if (rst) begin
-            for (int i = 0; i < 16; i++) begin 
+            for (int i = 0; i < ENTRIES; i++) begin 
                 valid[i] <= 0;
                 counter[i] <= 2'b01;
             end
@@ -53,4 +55,3 @@ module branch_predictor #(
     assign predict_target = target[idx_f];
 
 endmodule
- 
