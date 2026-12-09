@@ -1,4 +1,5 @@
 //Drives the Basys 3 4-digit 7-segment display (common anode: segments and anodes are active-low)
+//Digit codes: 0-9 = numbers, 4'hA = minus sign, anything else = blank
 module seg7_display (
     input logic clk, //25 MHz
     input logic [3:0] digits [3:0], //Four BCD digits
@@ -33,6 +34,7 @@ module seg7_display (
                 4'd7: seg = 7'b1111000;
                 4'd8: seg = 7'b0000000;
                 4'd9: seg = 7'b0010000;
+                4'hA: seg = 7'b0111111; //minus sign: only segment g
                 default: seg = 7'b1111111; //blank
             endcase
         end
