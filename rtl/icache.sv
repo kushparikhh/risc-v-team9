@@ -1,4 +1,3 @@
-
 /* verilator lint_off UNUSED */
 
 // 1 KB 2-way set associative instruction cache, sits between the PC and imem
@@ -41,7 +40,7 @@ module icache (
     logic [1:0]   count;
 
 
-    always_ff @(posedge clk)
+    always_ff @(posedge clk, posedge rst)
         if (rst)    current_state <= IDLE;
         else        current_state <= next_state;
 
@@ -55,9 +54,9 @@ module icache (
         endcase
 
     // counter
-    always_ff @(posedge clk)
-
-        if (rst | current_state==IDLE)  count <= 2'b0;
+    always_ff @(posedge clk, posedge rst)
+        if (rst)                        count <= 2'b0;
+        else if (current_state==IDLE)   count <= 2'b0;
         else if (current_state==FETCH)  count <= count + 2'b1;
 
     // output logic
@@ -73,7 +72,7 @@ module icache (
             end
 
     // U starts at 0 and flips after every use, so an empty way is always filled first
-    always_ff @(posedge clk)
+    always_ff @(posedge clk, posedge rst)
         if (rst) begin
              V1 <= 32'b0;
             V0 <= 32'b0;
@@ -92,4 +91,3 @@ module icache (
        
 
 endmodule
-

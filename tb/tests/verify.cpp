@@ -175,6 +175,14 @@ TEST_F(CpuTestbench, TestTinyMLSoftCycles)
     EXPECT_EQ(top_->a0, 9);
 }
 
+TEST_F(CpuTestbench, TestICache)
+{
+    setupTest("15_icache");
+    initSimulation();
+    runSimulation(CYCLES);
+    EXPECT_EQ(top_->a0, 15);
+}
+
 int main(int argc, char **argv)
 {
     testing::InitGoogleTest(&argc, argv);

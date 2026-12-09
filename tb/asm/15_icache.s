@@ -65,3 +65,4 @@ far2:
 far3:
     addi    t5, t4, 4
     ret
+    
