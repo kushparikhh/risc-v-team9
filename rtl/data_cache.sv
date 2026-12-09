@@ -1,24 +1,25 @@
 module data_cache (
-    input logic clk, 
+    input logic clk,
     input logic rst,
 
-    // CPU side 
-    input logic req, // indicates CPU wants a memory operation 
+    // CPU side
+    input logic req, // indicates CPU wants a memory operation
     input logic write_enable,
     input logic [31:0] address,
     input  logic [2:0]  funct3,
     input logic [31:0] write_data,
 
     output logic [31:0] read_data,
-    output logic ready, // indicates the CPU request has completed 
+    output logic ready, // indicates the CPU request has completed
 
     // Main memory side
     output logic [31:0] memory_address,
     output logic        memory_write_enable,
     output logic [31:0] memory_write_data,
-    output logic [2:0]  memory_funct3, // selects memory access size 
+    output logic [2:0]  memory_funct3, // selects memory access size
+    output logic memory_req,
+    input  logic memory_ready,
     input  logic [31:0] memory_read_data
-
 );
 
     logic [20:0] tag;
@@ -49,7 +50,7 @@ module data_cache (
     // if neither are high, selected_line is assigned 0
     assign selected_line = hit_way0 ? cache_data[set_index][0] : hit_way1 ? cache_data[set_index][1] : 128'b0; // ternary operator
 
-    logic [31:0] selected_word; 
+    logic [31:0] selected_word;
     logic [7:0] selected_byte;
     logic [15:0] selected_halfword;
 
@@ -61,36 +62,36 @@ module data_cache (
     logic [31:0] unsigned_byte;
     logic [31:0] signed_halfword;
     logic [31:0] unsigned_halfword;
-    
+
     assign signed_byte = {{24{selected_byte[7]}}, selected_byte};
     assign unsigned_byte = {24'b0, selected_byte};
     assign signed_halfword = {{16{selected_halfword[15]}}, selected_halfword};
     assign unsigned_halfword = {16'b0, selected_halfword};
 
-    always_comb begin 
+    always_comb begin
         read_data = 32'b0;
 
         if (cache_hit) begin
             case (funct3)
-                3'b000: begin 
+                3'b000: begin
                     read_data = signed_byte;
-                end 
-                3'b001: begin 
+                end
+                3'b001: begin
                     read_data = signed_halfword;
-                end 
-                3'b010: begin 
+                end
+                3'b010: begin
                     read_data = selected_word;
-                end 
-                3'b100: begin 
+                end
+                3'b100: begin
                     read_data = unsigned_byte;
-                end 
-                3'b101: begin 
+                end
+                3'b101: begin
                     read_data = unsigned_halfword;
                 end
                 default: read_data = 32'b0;
             endcase
         end
-    end 
+    end
 
     typedef enum logic [1:0] {
         IDLE,
@@ -100,7 +101,7 @@ module data_cache (
 
     state_t state;
 
-    // The following registers will hold the starting address, tag and set index of any missing cache lines 
+    // The following registers will hold the starting address, tag and set index of any missing cache lines
     logic [31:0] refill_base_addr;
     logic [20:0] refill_tag;
     logic [6:0]  refill_set;
@@ -176,14 +177,17 @@ module data_cache (
                 end
 
                 REFILL: begin
-                    // Store the current 32-bit memory word
-                    refill_line[(word_index * 32) +: 32]
-                        <= memory_read_data;
 
-                    if (word_index == 2'd3)
-                        state <= INSTALL;
-                    else
-                        word_index <= word_index + 2'd1;
+                    if (memory_ready) begin
+                        // Store the current 32-bit memory word
+                        refill_line[(word_index * 32) +: 32]
+                            <= memory_read_data;
+
+                        if (word_index == 2'd3)
+                            state <= INSTALL;
+                        else
+                            word_index <= word_index + 2'd1;
+                    end
                 end
 
                 INSTALL: begin
@@ -205,7 +209,7 @@ module data_cache (
     end
 
     logic [127:0] lru; // least recently used array
-    logic victim_way; // indicates where the new cache line should be installed 
+    logic victim_way; // indicates where the new cache line should be installed
     always_comb begin
         if (!cache_valid[refill_set][0]) begin
             victim_way = 1'b0;
@@ -218,7 +222,9 @@ module data_cache (
         end
     end
 
-    assign ready = (state == IDLE) && req && (write_enable || cache_hit);
+    assign ready = (state == IDLE) && req && (write_enable ? memory_ready : cache_hit);
+
+    assign memory_req = (state == REFILL) || ((state == IDLE) && req && write_enable);
 
     // During refill, read the four words of the missing line.
     // Otherwise, use the CPU's requested address.
@@ -233,7 +239,7 @@ module data_cache (
     // Stores retain their size; refills always read full words
     assign memory_funct3 = (state == IDLE && req && write_enable) ? funct3 : 3'b010;
 
-    logic hit_way_select; // assigns which way selects the data 
+    logic hit_way_select; // assigns which way selects the data
 
     assign hit_way_select = hit_way0 ? 1'b0 : 1'b1;
 endmodule

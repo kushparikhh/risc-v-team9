@@ -56,6 +56,11 @@ module top #(
     logic [DATA_WIDTH-1:0] MemA, MemWD, MemRD;
     logic MemWE;
     logic [2:0] MemFunct3;
+
+    // L1 to L2 cache signals
+    logic L2Req, L2Ready, L2WE;
+    logic [31:0] L2A, L2WD, L2RD;
+    logic [2:0] L2Funct3;
     
     /* FETCH STAGE */
 
@@ -295,14 +300,41 @@ module top #(
 
     data_cache data_cache_inst (
         .clk(clk),
+    .rst(rst),
+
+    // CPU side
+    .req(CacheReq),
+    .write_enable(MemWriteM),
+    .address(ALUResultM),
+    .funct3(funct3M),
+    .write_data(WriteDataM),
+    .read_data(ReadDataM),
+    .ready(CacheReady),
+
+    // L2 side
+    .memory_req(L2Req),
+    .memory_ready(L2Ready),
+    .memory_address(L2A),
+    .memory_write_enable(L2WE),
+    .memory_write_data(L2WD),
+    .memory_funct3(L2Funct3),
+    .memory_read_data(L2RD)
+);
+
+    l2_cache l2_cache_inst (
+        .clk(clk),
         .rst(rst),
-        .req(CacheReq),
-        .write_enable(MemWriteM),
-        .address(ALUResultM),
-        .funct3(funct3M),
-        .write_data(WriteDataM),
-        .read_data(ReadDataM),
-        .ready(CacheReady),
+
+        // L1 side
+        .req(L2Req),
+        .write_enable(L2WE),
+        .address(L2A),
+        .funct3(L2Funct3),
+        .write_data(L2WD),
+        .read_data(L2RD),
+        .ready(L2Ready),
+
+        // Main memory side
         .memory_address(MemA),
         .memory_write_enable(MemWE),
         .memory_write_data(MemWD),
