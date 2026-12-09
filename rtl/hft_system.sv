@@ -18,6 +18,7 @@ module hft_system #(
     output logic [31:0] sw_order_count,
     output logic [31:0] hw_order_count,
     output logic positions_match //Equal to 1 when both traders hold the same position
+    output logic signed [31:0] pnl
 );
 
     //MMIO bus between the CPU and hft_io
@@ -25,11 +26,11 @@ module hft_system #(
     logic [31:0] MMIO_wdata;
     logic [31:0] MMIO_rdata;
     logic MMIO_we;
-    
     logic MMIO_re; //Not read in this module
-    logic order_valid; //Not read in this module
-    logic signed [31:0] order_side; //Not read in this module
+    logic signed [31:0] cash; //Not read in this module
 
+    logic order_valid; 
+    logic signed [31:0] order_side; 
     logic tick;
 
     top #(
@@ -73,6 +74,17 @@ module hft_system #(
         .hw_position(hw_position),
         .hw_latency(hw_latency),
         .hw_order_count(hw_order_count)
+    );
+
+    pnl_tracker pnl_inst (
+        .clk(clk),
+        .rst(rst),
+        .order_valid(order_valid),
+        .order_side(order_side),
+        .position(hw_position),
+        .latest_price(latest_price),
+        .cash(cash),
+        .pnl(pnl)
     );
 
     assign positions_match = (sw_position == hw_position);
