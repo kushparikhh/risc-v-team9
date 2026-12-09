@@ -1,13 +1,96 @@
-# risc-v-team9
+# RISC-V RV32I CPU - Team 9
+
+EIE2 Instruction Architectures and Compilers coursework.
+
+Team: Kekeli Lumor, Paul Wodi, Kush Parikh, Junhao Liu
+
+## Contents
+
+1. [Overview](#overview)
+2. [Quick start](#quick-start)
+3. [Versions](#versions)
+4. [Single cycle](#single-cycle)
+5. [Pipeline](#pipeline)
+6. [Caches](#caches)
+7. [Extensions](#extensions)
+8. [Testing](#testing)
+9. [Performance comparison](#performance-comparison)
+10. [Contributions](#contributions)
+11. [Personal statements](#personal-statements)
+12. [AI use](#ai-use)
+
+## Overview
+
+TODO
+
+## Quick start
+
+TODO
+
+## Versions
+
+## Single cycle
+
+TODO
+
+## Pipeline
+
+TODO
+
+## Caches
+
+### Data cache
+
+TODO
+
+### Instruction cache
+
+TODO
+
+## Extensions
+
+### Full RV32I
+
+TODO
+
+### 2-bit branch predictor + BTB
+
+TODO
+
+### M extension
+
+TODO
+
+### TinyML (MAC4 instruction)
+
+TODO
+
+### HFT engine
+
+TODO
+
+### FPGA
+
+TODO
+
+## Testing
+
+TODO
+
+## Performance comparison
+
+TODO
+
+## Contributions
 
 
-## Pipelining
-Changes made and why **(Ensure to clean up properly later)**:
-- Write on negative clock edge in reg_file for writeback stage. Therefore the same register can be written to in the first half of a clock cycle and its updated value can be read in the second half.
-- Moved branching commands to be handled during the execute stage. Replaced with assigning Jalr to its appropriate opcode.
-- Moved branching logic to execute stage so pc.top module only handles fetching
+## Personal statements
 
-## Bugs found. Comment on them later 
-- **Load-use stall did not flush Execute**, so the dependent instruction executed twice. This was invisible when the second execution overwrote the first, and was only caught by a test where the instruction reads its own destination (`lw t2; addi t2, t2, 1`).
-- **Forwarding `ALUResultM` alone would give wrong values after `lui`/`jal`.** Fixed with `ForwardDataM`.
-- **Lint (`verilator -Wall`) caught wiring errors** (an undriven forwarding select, an `assign` accidentally commented out). Lint is run before every commit.
+- [Kush](statements/kush.md)
+- [Junhao](statements/junhao.md)
+- [Paul](statements/paul.md)
+- [Kekeli](statements/kekeli.md)
+
+## AI use
+
+TODO
