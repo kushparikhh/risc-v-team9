@@ -12,6 +12,7 @@ module hft_io #(
 )(
     input logic clk,
     input logic rst,
+     input logic mean_revert, //Determines market mode
 
     //MMIO bus from the CPU
     input logic [31:0] MMIO_addr,
@@ -37,6 +38,7 @@ module hft_io #(
     ) feed (
         .clk(clk),
         .rst(rst),
+        .mean_revert(mean_revert),
         .latest_price(latest_price),
         .tick_seq(tick_seq),
         .tick(tick)

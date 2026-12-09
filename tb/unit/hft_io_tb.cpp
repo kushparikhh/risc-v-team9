@@ -18,6 +18,7 @@ protected:
     {
         top->clk = 0;
         top->rst = 0;
+        top->mean_revert = 0;
         top->MMIO_addr = 0;
         top->MMIO_wdata = 0;
         top->MMIO_we = 0;

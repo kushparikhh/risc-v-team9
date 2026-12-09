@@ -1,9 +1,12 @@
 /*
  *  Verifies the simulated price feed, exits with a 0 on success.
  *  Uses the default TICK_PERIOD = 10, so ticks arrive every 10 cycles.
+ *  mean_revert = 0: random walk. 
+ * mean_revert = 1: price pulled back toward 1000 on 1 tick in 4.
  */
 
 #include "base_testbench.h"
+#include <cstdio>
 
 Vdut *top;
 VerilatedVcdC *tfp;
@@ -16,6 +19,7 @@ protected:
     {
         top->clk = 0;
         top->rst = 0;
+        top->mean_revert = 0;
         //output latest_price, tick_seq, tick
     }
 
@@ -36,6 +40,24 @@ protected:
         top->eval();
         top->rst = 0;
         top->eval();
+    }
+    
+    // Fraction of price moves whose direction points toward 1000 (moves starting at exactly 1000 are skipped)
+    double towardFraction(int numTicks)
+    {
+        int toward = 0, counted = 0;
+        int prev = top->latest_price;
+        for (int t = 0; t < numTicks; t++) {
+            for (int i = 0; i < 10; i++) tick();
+            int now = (int)top->latest_price;
+            if (prev != 1000) {
+                counted++;
+                bool headingBack = (prev < 1000) ? (now > prev) : (now < prev);
+                if (headingBack) toward++;
+            }
+            prev = now;
+        }
+        return (double)toward / counted;
     }
 };
 
@@ -97,6 +119,52 @@ TEST_F(PriceFeedTestbench, PriceStaysInRangeTest)
 
     // 2. Check the price actually moves around (it's random, not stuck)
     EXPECT_GT(hi - lo, 10);
+}
+
+TEST_F(PriceFeedTestbench, RandomWalkHasNoPullTest)
+{
+    // 1. Random walk: watch 5000 ticks, count how often the price moves toward 1000
+    reset();
+    double toward = towardFraction(5000);
+
+    printf("    moves toward 1000: %.1f%%\n", 100 * toward);
+
+    // 2. Check: about half the moves head toward 1000, as you'd expect from a fair coin
+    EXPECT_GT(toward, 0.45);
+    EXPECT_LT(toward, 0.55);
+}
+
+TEST_F(PriceFeedTestbench, MeanReversionPullsBackTest)
+{
+    // 1. Mean-reverting market: same measurement
+    reset();
+    top->mean_revert = 1;
+    double toward = towardFraction(5000);
+
+    printf("    moves toward 1000: %.1f%%\n", 100 * toward);
+
+    // 2. Check: clearly more moves head toward 1000 (expected about 62%: 25% forced + half of the rest)
+    EXPECT_GT(toward, 0.57);
+    EXPECT_LT(toward, 0.67);
+}
+
+TEST_F(PriceFeedTestbench, MeanReversionKeepsStepsSmallTest)
+{
+    // 1. Mean-reverting market: watch 2000 ticks
+    reset();
+    top->mean_revert = 1;
+    int prev = top->latest_price;
+    for (int t = 0; t < 2000; t++) {
+        for (int i = 0; i < 10; i++) tick();
+        int now = (int)top->latest_price;
+        int step = now - prev;
+
+        // 2. Check: flipping a step keeps its size, and the price stays in range
+        EXPECT_TRUE(step == -2 || step == -1 || step == 1 || step == 2) << "step " << step;
+        EXPECT_GE(now, 900);
+        EXPECT_LE(now, 1100);
+        prev = now;
+    }
 }
 
 int main(int argc, char **argv)

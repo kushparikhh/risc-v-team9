@@ -1,4 +1,8 @@
 //Module used to simulete market feed data with randomness coming from a 16-bit LFSR
+
+//Able to switch beteen mean reversion market model and random market:
+// mean_revert = 0: random walk (no strategy has an edge) 
+// mean_revert = 1: on 1 tick in 4 the price is pulled back toward START_PRICE (a mean-reverting market)
 module price_feed #(
     parameter TICK_PERIOD = 10, //Cycles between ticks. Every tick prices moves by +2, +1, -1 or -2
     parameter START_PRICE = 1000,
@@ -8,6 +12,7 @@ module price_feed #(
 )(
     input logic clk,
     input logic rst,
+    input logic mean_revert,
     output logic [31:0] latest_price, 
     output logic [31:0] tick_seq, //Num of ticks so far
     output logic tick
@@ -21,6 +26,7 @@ module price_feed #(
     logic lfsr_bit;
     logic signed [2:0] step; //Should only ever be equal to -2, -1, +1 or +2
     logic [31:0] next_price;
+    logic revert_now; //If 1 then this tick's step must point back toward START_PRICE
 
     //16-bit LFSR : steps every cycle so ticks are unpredictable
     assign lfsr_bit = lfsr[15] ^ lfsr[13] ^ lfsr[12] ^ lfsr[10];
@@ -37,7 +43,13 @@ module price_feed #(
             2'b10: step = 3'sd1;
             default: step = 3'sd2;
         endcase
+
+        //Mean reversion: if the step points away from START_PRICE, flip it
+        if (revert_now && ((latest_price < START_PRICE) != (step > 0))) step = -step;
     end
+
+    //Pull back on 1 tick in 4 (two more random bits both 1), unless already at START_PRICE
+    assign revert_now = mean_revert && (lfsr[3:2] == 2'b11) && (latest_price != START_PRICE);
 
     //Apply the step, whilst ensuring that the price stays within the limits
     always_comb begin

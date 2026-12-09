@@ -8,6 +8,7 @@ module hft_system #(
 )(
     input logic clk,
     input logic rst,
+     input logic mean_revert, //DEtermines market mode
 
     output logic [31:0] a0, //software position, from trader.s
     output logic [31:0] latest_price,
@@ -17,7 +18,7 @@ module hft_system #(
     output logic [31:0] hw_latency,
     output logic [31:0] sw_order_count,
     output logic [31:0] hw_order_count,
-    output logic positions_match //Equal to 1 when both traders hold the same position
+    output logic positions_match, //Equal to 1 when both traders hold the same position
     output logic signed [31:0] pnl
 );
 
@@ -53,6 +54,7 @@ module hft_system #(
     ) io (
         .clk(clk),
         .rst(rst),
+        .mean_revert(mean_revert),
         .MMIO_addr(MMIO_addr),
         .MMIO_wdata(MMIO_wdata),
         .MMIO_we(MMIO_we),

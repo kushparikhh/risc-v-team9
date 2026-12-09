@@ -2,12 +2,22 @@
 //Basys 3 wrapper for the HFT demo, comparing the software trader (CPU running trader.s) vs hardware trade engine
 //100 MHz board clock -> 25 MHz system clock (Clocking Wizard)
 //btnC = reset
-//switches[1:0] picks what the 7-segment display shows: 00 = software latency (cycles), 01 = hardware latency (cycles), 10 = price, 11 = position (signed)
-//LEDs: led[4:0] = position size as a bar, led[5] = position is short (negative),  led[7] = hardware and software positions match, led_alive = heartbeat
+
+//switches[1:0] picks what the 7-segment display shows:
+//00 = software latency (cycles), 01 = hardware latency (cycles), 10 = price, 11 = position (signed)
+//switches[2] = 1 shows P&L instead
+//switches[3] = market model: 0 = random walk, 1 = mean-reverting
+
+//LEDs:
+//led[4:0] = position size as a bar
+//led[5] = position is short (negative)
+//led[6] = mean-reverting market
+//led[7] = hardware and software positions match
+//led_alive = heartbeat
 module fpga_hft_top (
     input logic clk_100mhz, //W5: on-board 100 MHz oscillator
     input logic btnC, //U18: centre button = reset
-    input logic [1:0] switches, //V17, V16: display select
+    input logic [3:0] switches, //V17, V16, W16, W17: display select, P&L, market
     output logic [7:0] led,
     output logic led_alive, //L1 (LD15): blinks while the clock runs
     output logic [6:0] seg, //7-segment segments
@@ -22,7 +32,7 @@ module fpga_hft_top (
     logic locked; //1 once the clock is stable
     logic [1:0] rst_sync; //Reset synchroniser
     logic rst_sys;
-    logic [1:0] switch_meta, switch_sync; //switch synchroniser
+    logic [3:0] switch_meta, switch_sync; //switch synchroniser
     logic [23:0] alive_count;
 
     //Results from the HFT system
@@ -34,11 +44,14 @@ module fpga_hft_top (
     logic signed [31:0] sw_position;
     logic signed [31:0] hw_position;
     logic [31:0] a0; //Software position as trader.s sees it: the hft_io register is used instead
+    logic [31:0] show_size; //Size of the value without its sign (bin2bcd only takes positive numbers)
     logic positions_match;
+    logic signed [31:0] pnl; //Signed: the display checks pnl < 0
 
     //Display path
     logic [3:0] position_size; //At most 5
     logic position_short; //Value of 1 means position is negative
+    logic signed [31:0] show_signed; //Value picked by the switches
     logic [13:0] show_value; //Value to display, before BCD conversion
     logic show_minus;
     logic [15:0] bcd;
@@ -73,6 +86,7 @@ module fpga_hft_top (
     ) system (
         .clk(clk_sys),
         .rst(rst_sys),
+        .mean_revert(switch_sync[3]),
         .a0(a0),
         .latest_price(latest_price),
         .sw_position(sw_position),
@@ -81,7 +95,8 @@ module fpga_hft_top (
         .hw_latency(hw_latency),
         .sw_order_count(sw_order_count),
         .hw_order_count(hw_order_count),
-        .positions_match(positions_match)
+        .positions_match(positions_match),
+        .pnl(pnl)
     );
 
     //Position as sign + size (the hardware engine's, which matches the software's)
@@ -90,16 +105,24 @@ module fpga_hft_top (
 
     //Pick what to display
     always_comb begin
-        show_minus = 1'b0;
-        case (switch_sync)
-            2'b00: show_value = sw_latency[13:0];
-            2'b01: show_value = hw_latency[13:0];
-            2'b10: show_value = latest_price[13:0];
-            default: begin
-                show_value = {10'd0, position_size};
-                show_minus = position_short;
-            end
-        endcase
+        if (switch_sync[2]) show_signed = pnl;
+        else begin
+            case (switch_sync[1:0])
+                2'b00: show_signed = sw_latency;
+                2'b01: show_signed = hw_latency;
+                2'b10: show_signed = latest_price;
+                default: show_signed = hw_position;
+            endcase
+        end
+    end
+
+    //Split into sign and size
+    always_comb begin
+        show_minus = show_signed < 0;
+        show_size = show_minus ? 32'(-show_signed) : 32'(show_signed);
+        if (show_minus && show_size > 999) show_value = 14'd999;
+        else if (show_size > 9999) show_value = 14'd9999;
+        else show_value = show_size[13:0];
     end
 
     bin2bcd converter (
@@ -107,14 +130,18 @@ module fpga_hft_top (
         .BCD(bcd)
     );
 
-    //BCD digits for the display with leading zeros blank"
-    //The minus sign sits just left of the first digit (only positions are negative, and they are 1 digit)
+    //BCD digits for the display with leading zeros blank
+    //The minus sign goes in first blank digit
     always_comb begin
         digits[0] = bcd[3:0]; //units always shown, so 0 shows as "0"
         digits[1] = (bcd[15:4] == 0) ? BLANK : bcd[7:4];
         digits[2] = (bcd[15:8] == 0) ? BLANK : bcd[11:8];
         digits[3] = (bcd[15:12] == 0) ? BLANK : bcd[15:12];
-        if (show_minus) digits[1] = MINUS;
+        if (show_minus) begin
+            if (bcd[15:4] == 0) digits[1] = MINUS;
+            else if (bcd[15:8] == 0) digits[2] = MINUS; 
+            else digits[3] = MINUS;
+        end
     end
 
     seg7_display display (
@@ -126,11 +153,11 @@ module fpga_hft_top (
         .dp(dp)
     );
 
-    //LEDs: position bar, short flag, match flag
+    //LEDs: position bar, short flag, match flag, market mode
     always_comb begin
-        led = 8'b0;
         led[4:0] = 5'(5'b11111 >> (5 - position_size)); //position_size LEDs lit from the right
         led[5] = position_short;
+        led[6] = switch_sync[3];
         led[7] = positions_match;
     end
 

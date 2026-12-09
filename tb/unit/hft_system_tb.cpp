@@ -23,6 +23,7 @@ struct RunStats
     int mismatches = 0;      // ticks where hardware and software positions differed
     int countMismatches = 0; // ticks where the order counts differed
     int limitBreaches = 0;   // cycles where either position was outside +-5
+    int pnlMismatches = 0;   // ticks where pnl differed from the testbench's own P&L calculation
     std::vector<unsigned int> swLatencies;
     std::vector<unsigned int> hwLatencies;
 };
@@ -34,8 +35,9 @@ protected:
     {
         top->clk = 0;
         top->rst = 0;
+        top->mean_revert = 0;
         //output a0, latest_price, sw_position, hw_position, sw_latency, hw_latency,
-        //       sw_order_count, hw_order_count, positions_match
+        //       sw_order_count, hw_order_count, positions_match, pnl
     }
 
     void tick()
@@ -60,14 +62,24 @@ protected:
     // Run until NUM_TICKS new prices have arrived, checking the system every cycle.
     // A new price is the moment to compare: both traders have finished with the
     // previous price, and neither has reacted to the new one yet.
-    RunStats run()
+     RunStats run(int numTicks = NUM_TICKS)
     {
         RunStats stats;
         unsigned int lastPrice = top->latest_price;
+        int refCash = 0;                      // the testbench's own cash: same rules as pnl_tracker
+        int refPosition = 0;
 
-        while (stats.priceTicks < NUM_TICKS)
+        while (stats.priceTicks < numTicks)
         {
             tick();
+
+            // Each position change is a trade at the current price
+            int hwNow = (int)top->hw_position;
+            if (hwNow != refPosition)
+            {
+                refCash -= (hwNow - refPosition) * (int)top->latest_price;
+                refPosition = hwNow;
+            }
 
             int sw = (int)top->sw_position;
             int hw = (int)top->hw_position;
@@ -75,6 +87,7 @@ protected:
 
             if (top->latest_price != lastPrice)   // new price this cycle
             {
+                if ((int)top->pnl != refCash + refPosition * (int)lastPrice) stats.pnlMismatches++;
                 lastPrice = top->latest_price;
                 stats.priceTicks++;
 
@@ -144,6 +157,39 @@ TEST_F(HftSystemTestbench, LatencyTest)
     EXPECT_LE(swMax, 30);
     printf("    software latency: min %u, median %u, max %u cycles | hardware: 1 cycle\n",
            swMin, swMedian, swMax);
+}
+
+TEST_F(HftSystemTestbench, PnlMatchesReferenceTest)
+{
+    // 1. Trade on 300 prices, recomputing P&L in the testbench from every trade
+    reset();
+    RunStats stats = run();
+
+    // 2. Check: the hardware P&L agrees on every tick
+    EXPECT_EQ(stats.pnlMismatches, 0);
+}
+
+TEST_F(HftSystemTestbench, MeanRevertingMarketIsProfitableTest)
+{
+    // 1. Random-walk market: 1000 prices
+    reset();
+    RunStats walk = run(1000);
+    int walkPnl = (int)top->pnl;
+
+    // 2. Mean-reverting market: same strategy, 1000 prices
+    top->mean_revert = 1;
+    reset();
+    RunStats revert = run(1000);
+    int revertPnl = (int)top->pnl;
+
+    // 3. Check: both traders still agree, P&L tracked correctly in both,
+    //    and the strategy makes money when its assumption holds
+    EXPECT_EQ(revert.mismatches, 0);
+    EXPECT_EQ(walk.pnlMismatches, 0);
+    EXPECT_EQ(revert.pnlMismatches, 0);
+    EXPECT_GT(revertPnl, 0);
+    EXPECT_GT(revertPnl, walkPnl);
+    printf("    P&L after 1000 prices: random walk %d, mean-reverting %d\n", walkPnl, revertPnl);
 }
 
 int main(int argc, char **argv)
