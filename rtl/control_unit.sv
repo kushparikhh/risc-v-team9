@@ -86,6 +86,13 @@ always_comb begin
             ALUSrcB   = 1'b1;       // ALU second input = immediate
             ResultSrc = 2'b00;      // write the ALU result
         end
+
+        //mac4, our own instruction for the TinyML layers
+        7'b0001011: begin
+            RegWrite  = 1'b1;
+            ALUOp     = 2'b11;
+        end
+
         //default case for unknown OP
         default:    RegWrite = 1'b0;
     endcase
@@ -139,6 +146,7 @@ always_comb
             endcase
                 end
         end
+        2'b11:   ALUControl = 5'b10010;          // mac4
         default: ALUControl = 5'b00000;              // ALUOp not used so just add
     endcase
 

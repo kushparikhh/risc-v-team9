@@ -51,7 +51,8 @@ TEST_F(CpuTestbench, TestBranches)
     setupTest("6_branches");
     initSimulation();
     runSimulation(CYCLES);
-    EXPECT_EQ(top_->a0, 255);   // 8 branch checks, each adds a power of 2
+    EXPECT_EQ(top_->a0, 255);  
+    // 8 branch checks, each adds a power of 2
 }
 
 TEST_F(CpuTestbench, TestLoadStore)
@@ -103,6 +104,15 @@ TEST_F(CpuTestbench, TestCache)
     EXPECT_EQ(top_->a0, 15);   // 4 cache checks, each adds a power of 2
 }
 
+TEST_F(CpuTestbench, TestTinyML)
+{
+    setupTest("14_tinyml");
+    setData("reference/tinyml.mem");
+    initSimulation();
+    runSimulation(CYCLES * 10);
+    EXPECT_EQ(top_->a0, 9);   // 9 of the 10 test images guessed right, same as python
+}
+
 
 TEST_F(CpuTestbench, TestPdfCycles)
 {
@@ -128,6 +138,41 @@ TEST_F(CpuTestbench, TestMExtension)
     runSimulation(CYCLES);
 
     EXPECT_EQ(top_->a0, 255);
+}
+
+
+TEST_F(CpuTestbench, TestTinyMLCycles)
+{
+    setupTest("14_tinyml");
+    setData("reference/tinyml.mem");
+    initSimulation();
+
+    int cycles = 0;
+    while (top_->a0 != 9 && cycles < CYCLES * 100)
+    {
+        runSimulation(1);
+        cycles++;
+    }
+    std::cout << "tinyml mac4 cycles: " << cycles << std::endl;
+
+    EXPECT_EQ(top_->a0, 9);
+}
+
+TEST_F(CpuTestbench, TestTinyMLSoftCycles)
+{
+    setupTest("16_tinyml_soft");
+    setData("reference/tinyml.mem");
+    initSimulation();
+
+    int cycles = 0;
+    while (top_->a0 != 9 && cycles < CYCLES * 100)
+    {
+        runSimulation(1);
+        cycles++;
+    }
+    std::cout << "tinyml software cycles: " << cycles << std::endl;
+
+    EXPECT_EQ(top_->a0, 9);
 }
 
 int main(int argc, char **argv)

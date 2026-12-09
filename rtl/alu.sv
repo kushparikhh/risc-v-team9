@@ -12,6 +12,17 @@ module alu #(
     // Sign-extend both 32-bit operands to 64 bits before multiplication
     assign signed_product = $signed({{32{ALUop1[31]}}, ALUop1}) * $signed({{32{ALUop2[31]}}, ALUop2});
 
+     // needed for tinyml
+     // multiply each byte of ALUop1 with the same byte of ALUop2 and add them up
+     logic signed [15:0] P0, P1, P2, P3;
+     logic        [31:0] Dot4;
+
+     assign P0 = $signed(ALUop1[7:0])   * $signed(ALUop2[7:0]);
+     assign P1 = $signed(ALUop1[15:8])  * $signed(ALUop2[15:8]);
+     assign P2 = $signed(ALUop1[23:16]) * $signed(ALUop2[23:16]);
+     assign P3 = $signed(ALUop1[31:24]) * $signed(ALUop2[31:24]);
+     assign Dot4 = {{16{P0[15]}}, P0} + {{16{P1[15]}}, P1} + {{16{P2[15]}}, P2} + {{16{P3[15]}}, P3};
+
     always_comb begin
 
         ALUout = 32'b0;
@@ -59,6 +70,7 @@ module alu #(
         else
             ALUout = ALUop1 % ALUop2; // Unsigned remainder
        end
+        5'b10010: ALUout = Dot4; //mac4
        default: begin
             ALUout = 32'b0;
        end
