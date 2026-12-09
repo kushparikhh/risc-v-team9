@@ -57,6 +57,11 @@ module top #(
     logic MemWE;
     logic [2:0] MemFunct3;
     
+
+    //Instruction cache signals
+    logic ICacheReady, ICacheStall;
+    logic [DATA_WIDTH-1:0] IMemA, IMemRD;
+
     /* FETCH STAGE */
 
     //PC block: HOLDS PCf and picks the next one (+4, branch/jal, jalr)
@@ -74,10 +79,23 @@ module top #(
         .PCPlus4F(PCPlus4F)
     );
 
-    imem imem_inst (
+        //Instruction cache, imem is only read through it on a miss
+    icache icache_inst (
+        .clk(clk),
+        .rst(rst),
         .pc(PCF),
-        .instr(InstrF)
+        .instr(InstrF),
+        .ready(ICacheReady),
+        .memory_address(IMemA),
+        .memory_read_data(IMemRD)
     );
+
+    imem imem_inst (
+        .pc(IMemA),
+        .instr(IMemRD)
+    );
+
+    assign ICacheStall = ~ICacheReady;
 
     //2-bit branch predictor + BTB: guesses in Fetch, learns in Execute
     branch_predictor bp_inst (
@@ -375,7 +393,7 @@ module top #(
         .RdE(RdE),
         .ResultSrcE(ResultSrcE),
         .PCSrcE(PCSrcE),
-        .CacheStall(CacheStall),
+        .CacheStall(CacheStall | ICacheStall),
         .ForwardAE(ForwardAE),
         .ForwardBE(ForwardBE),
         .StallF(StallF),
