@@ -131,6 +131,40 @@ TEST_F(CpuTestbench, TestPdfCycles)
     EXPECT_EQ(top_->a0, 15363);   // same answer as TestPdf, but also reports how long it took
 }
 
+TEST_F(CpuTestbench, TestTinyMLCycles)
+{
+    setupTest("13_tinyml");
+    setData("reference/tinyml.mem");
+    initSimulation();
+
+    int cycles = 0;
+    while (top_->a0 != 9 && cycles < CYCLES * 100)
+    {
+        runSimulation(1);
+        cycles++;
+    }
+    std::cout << "tinyml mac4 cycles: " << cycles << std::endl;
+
+    EXPECT_EQ(top_->a0, 9);
+}
+
+TEST_F(CpuTestbench, TestTinyMLSoftCycles)
+{
+    setupTest("16_tinyml_soft");
+    setData("reference/tinyml.mem");
+    initSimulation();
+
+    int cycles = 0;
+    while (top_->a0 != 9 && cycles < CYCLES * 100)
+    {
+        runSimulation(1);
+        cycles++;
+    }
+    std::cout << "tinyml software cycles: " << cycles << std::endl;
+
+    EXPECT_EQ(top_->a0, 9);
+}
+
 int main(int argc, char **argv)
 {
     testing::InitGoogleTest(&argc, argv);
