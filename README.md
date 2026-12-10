@@ -137,6 +137,10 @@ Tests 9 to 11 contain no hazards on a single cycle CPU and therefore pass immedi
 - **pdf**: [`90f48d3`](https://github.com/kushparikhh/risc-v-team9/commit/90f48d3) added `tb/vbuddy/top-pdf_tb.cpp`, which runs the reference program and plots the output on Vbuddy. It was run with `gaussian.mem`, `noisy.mem` and `triangle.mem`, and all three plots matched the expected distributions.
 - **F1 lights**: [`3cc61ee`](https://github.com/kushparikhh/risc-v-team9/commit/3cc61ee) added `tb/f1/f1.s`, which turns on the 8 lights one at a time (`a0 = a0 * 2 + 1` until it reaches 255), pauses, turns them all off and repeats. A `delay` subroutine, called with `jal` and `ret`, holds each state long enough to be visible. The Vbuddy testbench was added in [`4d55c9b`](https://github.com/kushparikhh/risc-v-team9/commit/4d55c9b).
 
+**pdf: gaussian** 
+
+
+
 
 
 
