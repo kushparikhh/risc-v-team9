@@ -76,19 +76,19 @@ Videos of pdf (all three data sets) and F1 running on Vbuddy: [watch here](docs/
 
 We first built a single cycle RV32I CPU following the Harris & Harris datapath, then extended it to the full RV32I instruction set. It passes all 11 CPU tests and 7 unit testbenches, and runs the reference `pdf` program (all three data sets) and our F1 lights program on Vbuddy.
 
-Full write-up, videos and test details: [docs/single_cycle.md](docs/single_cycle.md)
+Full write-up, videos and test details: [Single Cycle details](docs/single_cycle.md)
 
 ## Pipelined CPU
 
 To implement the pipelined CPU we split the single cycle datapath into the five classic stages: Fetch, Decode, Execute, Memory and Writeback, allowing up to 5 instructions to be in the pipeline at once. Data hazards are resolved using forwarding, load-use hazards using a one-cycle stall and control hazards by flushing the two wrong-path instructions after a taken branch or jump. It passes all 11 CPU tests and all 8 unit testbenches (including a new hazard unit testbench), and runs `pdf` and our F1 lights program unchanged. On `pdf` it takes 187,448 cycles (CPI 1.50), with the extra cycles coming from load-use stalls and taken branches.
 
-Full write-up: [docs/pipeline.md](docs/pipeline.md)
+Full write-up: [Pipeline details](docs/pipeline.md)
 
 ## Branch Predictor
 
 We added a 16 entry branch target buffer with a 2-bit saturating counter per entry. It predicts branches in Fetch and is corrected in Execute, so a correctly predicted taken branch costs no cycles instead of 2. On the final CPU it reduces the `pdf` cycle count from 199,235 to 167,505 (15.9% fewer, a 1.19x speed-up).
 
-Full write-up, FSM diagrams and waveforms: [docs/2_bit_branch_predictor.md](docs/2_bit_branch_predictor.md)
+Full write-up, FSM diagrams and waveforms: [2-bit Branch Predictor details](docs/2_bit_branch_predictor.md)
 
 ## Caches
 
@@ -102,19 +102,19 @@ TODO (Paul)
 
 We ran a 64-16-10 neural network for handwritten digit recognition on our CPU. It was trained in Python on the scikit-learn 8x8 digits dataset and quantised to INT8 with no loss in accuracy (95.8%). A custom R-type instruction, `mac4`, computes four signed 8-bit multiplies and their sum in one cycle, and an assembly inference program classifies 9 of 10 test images exactly as the Python model does, with a live demo on the Vbuddy. Compared with the same program using only RV32I instructions, `mac4` reduces inference from 767,685 to 31,993 cycles (24.0x faster).
 
-Full write-up and demo video: [docs/tinyml.md](docs/tinyml.md)
+Full write-up and demo video: [Tinyml details](docs/tinyml.md)
 
 ## FPGA
 
 The pipelined CPU was run on a Digilent Basys 3 (Artix-7) board, built with Vivado at 25 MHz. To demonstrate it, we implemented an F1 reaction time game: the CPU lights the LEDs one by one, turns them all off after a random delay, and the 7-segment display shows the player's reaction time in milliseconds.
 
-Full write-up and demo video: [docs/fpga.md](docs/fpga.md)
+Full write-up and demo video: [FPGA details](docs/fpga.md)
 
 ## HFT Engine
 
 We built a tick-to-trade system on top of the FPGA branch where a simulated exchange feeds prices to the CPU through a memory-mapped peripheral at `0xFFFF0000`. The same mean-reversion strategy runs both as RISC-V software (`trader.s`) and as a dedicated hardware trade engine. Although both make identical trades on every tick, the hardware reacts in 1 cycle against 12 to 17 cycles (median 15) for the software. A P&L tracker was added to show the effectiveness of the strategy on a random-walk market vs a mean-reverting market model. In conclusion, we found that it breaks even on the random walk and makes a steady profit when the market mean-reverts. The whole system runs on the Basys 3, with switches selecting what the display shows.
 
-Full write-up and demo video: [docs/hft_engine.md](docs/hft_engine.md)
+Full write-up and demo video: [HFT Engine details](docs/hft_engine.md)
 
 ## Testing
 
