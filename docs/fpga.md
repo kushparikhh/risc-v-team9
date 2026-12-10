@@ -66,11 +66,11 @@ assign btn_press = btn_sync[1] & ~btn_sync[2]; //Button pressed now, not pressed
 
 **Timing summary (Vivado):** Every setup, hold and pulse width check is met, with no failing endpoints.
 
-
+<img width="962" height="208" alt="Timing Summary" src="https://github.com/user-attachments/assets/ebd40ccd-735a-40e2-9fd8-a3bece405e71" />
 
 **Utilisation (Vivado):** The design uses under a fifth of the FPGA's logic.
 
-
+<img width="589" height="274" alt="LUTs and Flip-Flops" src="https://github.com/user-attachments/assets/40f2b52a-bdd2-4032-a2a8-1f8d9af761ae" />
 
 ### Issues encountered
 
