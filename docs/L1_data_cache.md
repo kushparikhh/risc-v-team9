@@ -71,7 +71,7 @@ skip2:
 
 To show this, we set `CacheStall` to 0 so the pipeline never waits, and ran all the CPU tests.
 
-dcache_no_stall.png
+<img width="295" height="262" alt="dcache_no_stall" src="https://github.com/user-attachments/assets/6b3ac83e-1344-4951-8c8d-8e0536bedd18" />
 
 | Test | Expected `a0` | Without the stall |
 |---|---|---|
@@ -302,9 +302,12 @@ We also stopped the branch predictor from learning more than once while the pipe
 
 To check that each part of the stall is needed, we removed them one at a time and ran all the CPU tests again.
 
-dcache_flush_check.png
 
-dcache_stallw_check.png
+<img width="287" height="263" alt="dcache_flush_check" src="https://github.com/user-attachments/assets/7c8b55f4-cc56-4155-a264-761fce3bbf9e" />
+
+
+<img width="296" height="338" alt="dcache_stallw_check" src="https://github.com/user-attachments/assets/2ce20de1-8b4b-4e4d-a3fa-5b8e551b731a" />
+
 
 | What we removed | CPU tests failed | `12_cache` result (expected 15) |
 |---|---|---|
@@ -322,7 +325,8 @@ dcache_stallw_check.png
 
 We wrote 12 tests for the cache on its own. The testbench models memory so that every word holds its own address, which makes it easy to check that the right word came back.
 
-dcache_unit_tests.png
+<img width="367" height="193" alt="dcache_unit_tests" src="https://github.com/user-attachments/assets/813154a7-ac59-4905-aab3-583eb54a44bc" />
+
 
 | Test | What it checks |
 |---|---|
@@ -345,7 +349,8 @@ dcache_unit_tests.png
 
 To check the LRU test works, we removed the lines that update `lru` on a load hit and ran the unit tests again.
 
-dcache_lru_check.png
+<img width="351" height="268" alt="dcache_lru_check" src="https://github.com/user-attachments/assets/5b73ba01-5f1d-4236-ab7b-08d099cce685" />
+
 
 - `LruEvictionTest` failed. Block A was loaded, then B, then A again, so B should have been replaced. Without the update, A was replaced instead, so loading A again took 6 cycles instead of 0.
 - The other 11 tests still passed, so this test is the one that checks the LRU.
@@ -361,7 +366,8 @@ dcache_lru_check.png
 | 3 | A load misses while the next instruction needs `t2` forwarded from Writeback | 4 |
 | 4 | A load misses just before a taken branch, and the two `+100` instructions after the branch must not run | 8 |
 
-dcache_cpu_tests.png
+<img width="318" height="77" alt="dcache_cpu_tests" src="https://github.com/user-attachments/assets/7755e03b-6c6b-410b-afa7-af101d4b7b12" />
+
 
 - `TestCache` passed with `a0 = 15`.
 - All 18 CPU tests on `main` passed with the cache in place.
@@ -370,7 +376,8 @@ dcache_cpu_tests.png
 
 We looked at the first two loads of `12_cache.s` in gtkWave.
 
-dcache_miss_waveform.png
+<img width="852" height="154" alt="dcache_miss_waveform" src="https://github.com/user-attachments/assets/df8b7cd0-3817-4896-ac78-b85c947125b8" />
+
 
 - At time 50, the `sw` reaches Memory. It writes through to memory and `CacheReady` is 1 straight away, so there is no stall.
 - At time 52, the first `lw` of `0x10000` reaches Memory and misses. `CacheStall` goes to 1 and stays there until time 74.
