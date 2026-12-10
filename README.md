@@ -94,9 +94,16 @@ Full write-up, FSM diagrams and waveforms: [2-bit Branch Predictor details](docs
 
 TODO (Paul, Junhao): data cache, instruction cache, L2
 
+
 ## M Extension
 
-TODO (Paul)
+The RV32M extension adds all eight multiplication, division and remainder instructions to our processor: `mul`, `mulh`, `mulhsu`, `mulhu`, `div`, `divu`, `rem` and `remu`. The ALU supports signed and unsigned arithmetic, including the upper 32 bits of 64-bit multiplication results, division by zero and signed overflow. The control unit was updated to decode these instructions, with `ALUControl` expanded from 4 to 5 bits.
+
+The extension was integrated into the five-stage pipeline using the existing forwarding and writeback paths, without additional pipeline stages. ALU and control-unit tests verify the arithmetic operations and decoding, while `13_m_extension.s` tests all eight instructions on the full CPU. All eight checks pass, producing the expected result of `a0 = 255`.
+
+Full write-up and test details: [M Extension details](https://github.com/kushparikhh/risc-v-team9/blob/main/docs/m_extension.md)
+
+
 
 ## TinyML Digit Classifier
 
