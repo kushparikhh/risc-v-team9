@@ -139,11 +139,20 @@ Tests 9 to 11 contain no hazards on a single cycle CPU and therefore pass immedi
 
 **pdf: gaussian** 
 
+https://github.com/user-attachments/assets/32a45c73-c822-40e5-85d8-7aa51cece6ba
+
+**noisy**
 
 
+https://github.com/user-attachments/assets/68dfca37-d506-40fd-a4db-2d9cf82e0a73
 
+**triangular**
 
+https://github.com/user-attachments/assets/c71f9d73-9094-48ef-bf8c-42fc186c5239
 
+**f1 lights**
+
+https://github.com/user-attachments/assets/25d7481d-cebc-42e0-ae00-cf97d610d95f
 
 ### Issues encountered
 
