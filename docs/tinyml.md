@@ -127,12 +127,14 @@ b2q = np.round(b2 * s1 / 2**shift * s2).astype(np.int32)
 -   The guess is just the digit with the biggest of the 10 scores, so we don't need softmax or anything else at the end.
 -   We also wrote `predict_int()`, which does exactly what the CPU does. It only uses integers, applies ReLU and `>> shift`, and then picks the biggest score. This meant we could check the INT8 network in Python before writing any assembly.
 
-<u>![Python accuracy before and after INT8](../images/tinyml_python_accuracy.png)</u>
+<img width="270" height="148" alt="tinyml_python_accuracy" src="https://github.com/user-attachments/assets/c55a3b85-aac4-45c6-82c8-331dd45e7083" />
+
 
 - The normal network got 95.83% of the 360 test images right, and the INT8 version also got 95.83% (345 / 360). So turning the weights into integers didn't lose any accuracy.
 - `train.py` also saves the first 5 test images with their guesses, shown below.
 
-<u>![First 5 test images and the guesses from Python](../images/tinyml_test_guesses.png)</u>
+<img width="640" height="480" alt="test_guesses" src="https://github.com/user-attachments/assets/bfe2f265-025c-4584-a583-a8175e9a0cea" />
+
 
 - Python gets 9 of the first 10 test images right. Image 3 is a 6, but it guesses 4.
 
@@ -397,7 +399,8 @@ not_bigger:
 
 We looked at one round of `mac_loop1` in gtkWave, when both loads hit in the data cache.
 
-<u>![One round of mac_loop1 in the pipeline](../images/tinyml_loop_stall.png)</u>
+<img width="845" height="147" alt="tinyml_loop_stall" src="https://github.com/user-attachments/assets/0f2af0ff-5148-4699-a417-a7e356624f6c" />
+
 
 - The loop has 8 instructions, but one round takes 9 cycles.
 - When `mac4` reaches Decode, `lw a5` is still in Execute, so `StallF` goes high, `mac4` waits in Decode for one cycle and `FlushE` puts a bubble into Execute (`PCE = 0`). This is the load use stall.
@@ -501,7 +504,8 @@ TEST_F(AluTestbench, Mac4NegativeTest)
 }
 ```
 
-<u>![ALU tests including mac4](../images/tinyml_alu_tests.png)</u>
+<img width="301" height="107" alt="tinyml_alu_tests" src="https://github.com/user-attachments/assets/67ce601f-f0e8-4968-a0a0-fc3d3b8857e3" />
+
 
 - `Mac4Test` checks that all 4 byte pairs are used, as 1 x 2 four times gives 8.
 - `Mac4NegativeTest` checks that `0xFF` is read as -1, so the answer is -5 (`0xFFFFFFFB`).
@@ -511,7 +515,8 @@ TEST_F(AluTestbench, Mac4NegativeTest)
 
 To check the tests would catch a real mistake, we removed the 8 `$signed` casts, so `mac4` treated every byte as unsigned, and ran the tests again.
 
-<u>![Tests with unsigned bytes in mac4](../images/tinyml_unsigned_check.png)</u>
+<img width="344" height="202" alt="tinyml_unsigned_check" src="https://github.com/user-attachments/assets/51324895-f16d-4110-b18a-1f1e95542e07" />
+
 
 | Test | Expected | With unsigned bytes |
 |---|---|---|
@@ -527,7 +532,8 @@ To check the tests would catch a real mistake, we removed the 8 `$signed` casts,
 
 We looked at the first `mac4` of image 0 when it reaches Execute.
 
-<u>![First mac4 in the Execute stage](../images/tinyml_mac4_waveform.png)</u>
+<img width="641" height="149" alt="tinyml_mac4_waveform" src="https://github.com/user-attachments/assets/6e77a67a-7014-4129-8822-bc6986c3ed31" />
+
 
 - `PCE = 0xBFC00084`, which is the address of the `mac4` in `mac_loop1`.
 - `SrcAE = 0x100B0000` is the first 4 pixels of image 0 (0, 0, 11, 16) and `SrcBE = 0x1DED3300` is the first 4 weights of neuron 0 (0, 51, -19, 29).
@@ -546,7 +552,8 @@ We looked at the first `mac4` of image 0 when it reaches Execute.
 
 During the run `a0` is `image * 16 + guess`, which could only be 9 if image 0 was guessed as 9. Image 0 is guessed as 2, so the count only stops at the real end.
 
-<u>![Cycle counts for mac4 and software](../images/tinyml_cycles.png)</u>
+<img width="340" height="153" alt="tinyml_cycles" src="https://github.com/user-attachments/assets/96f874b3-ed95-4883-8f56-01845787e180" />
+
 
 | | Software (`16_tinyml_soft.s`) | `mac4` (`14_tinyml.s`) |
 |---|---|---|
