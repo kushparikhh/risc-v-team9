@@ -1,16 +1,3 @@
-# **Quick Access**
-
-
-[L1 instruction cache](#l1-instruction-cache)
-
-[Connecting the cache to the pipeline](#connecting-the-cache-to-the-pipeline)
-
-[Testing the instruction cache](#testing-the-instruction-cache)
-
-[Performance](#performance)
-
-
-
 # L1 instruction cache
 
 We added a 1 KB, 2 way set associative instruction cache between the PC and the instruction memory.
@@ -55,7 +42,8 @@ To show why Fetch has to wait, we look at check 4 of our CPU test `15_icache.s`.
 
 To show this, we set `ICacheStall` to 0 so the pipeline never waits for the instruction cache, and ran all the CPU tests.
 
-icache_no_stall.png
+<img width="284" height="326" alt="icache_no_stall" src="https://github.com/user-attachments/assets/e1ee3117-3fe8-41a5-afff-5fd0ef27c642" />
+
 
 | Test | Expected `a0` | Without the stall |
 |---|---|---|
@@ -231,7 +219,8 @@ We put the cache between `PCF` and `imem`.
 
 We wrote 7 tests for the cache on its own in `icache_tb.cpp`. The testbench models `imem` so that every word holds its own address, which makes it easy to check the right instruction came back.
 
-icache_unit_tests.png
+<img width="334" height="129" alt="icache_unit_tests" src="https://github.com/user-attachments/assets/8baf89b4-c39f-430e-8602-c26e7f746aab" />
+
 
 | Test | What it checks |
 |---|---|
@@ -249,7 +238,8 @@ icache_unit_tests.png
 
 To check the LRU test works, we removed the two lines that update `U` on a hit and ran the unit tests again.
 
-icache_lru_check.png
+<img width="349" height="205" alt="icache_lru_check" src="https://github.com/user-attachments/assets/3238a5b5-a27e-439f-9316-92773959bc83" />
+
 
 - `LruEvictionTest` failed. Block A was fetched, then B, then A again, so B should have been replaced. Without the update, A was replaced instead, so fetching A again took 5 cycles instead of 0.
 - The other 6 tests still passed, so this test is the one that checks the LRU.
@@ -265,7 +255,8 @@ icache_lru_check.png
 | 3 | `jal` to `far2` and then `far3`, so `far3` pushes `far1` out of set 0 | 4 |
 | 4 | `jal` to `far1` again, which has to be read from `imem` again | 8 |
 
-icache_cpu_tests.png
+<img width="308" height="64" alt="icache_cpu_tests" src="https://github.com/user-attachments/assets/088bf81f-bfdf-4fde-b452-8bbdb1356400" />
+
 
 - `TestICache` passed with `a0 = 15`.
 - In the waveform, the cache missed 11 times. It missed once for each of the 6 blocks of the main program, once for the block just after it, once each for `far1`, `far2` and `far3`, and a second time for `far1` in check 4, which shows it really was pushed out.
@@ -275,7 +266,8 @@ icache_cpu_tests.png
 
 We looked at check 4, where `far1` is called again after being pushed out.
 
-icache_miss_waveform.png
+<img width="838" height="140" alt="icache_miss_waveform" src="https://github.com/user-attachments/assets/12d64082-84b9-45c6-9777-699a2f3f8026" />
+
 
 - At time 230, `PCF` is `0xBFC00054` and hits in way 0 (`Hit0 = 1`).
 - At time 232, the `jal` sends `PCF` to `0xBFC00200`. Both `Hit0` and `Hit1` are 0 and `ICacheStall` goes to 1. `InstrF` shows `0x01E00E93` (`li t4, 30` from `far2`), which is why the pipeline must not take it.
