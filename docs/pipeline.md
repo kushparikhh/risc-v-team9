@@ -3,7 +3,8 @@ Branch: [`pipeline`](https://github.com/kushparikhh/risc-v-team9/tree/pipeline) 
 
 To implement the pipelined CPU I split the single cycle datapath into the five classic stages: Fetch, Decode, Execute, Memory and Writeback, allowing up to 5 instructions to be in the pipeline at once. The design follows the pipelined datapath from the Harris & Harris lecture slides. Data hazards are resolved using forwarding, load-use hazards using a one-cycle stall and control hazards by flushing the two wrong-path instructions after a taken branch or jump. It passes all 11 CPU tests and all 8 unit testbenches (including a new hazard unit testbench), and runs `pdf` and our F1 lights program unchanged.
 
-![Pipelined CPU with Hazard Unit](image.png)
+<img width="1993" height="1111" alt="Pipeline with Hazard Unit" src="https://github.com/user-attachments/assets/7fe65be7-e833-428e-ad06-ca77b78ad65a" />
+
 
 Above is the base datapath with forwarding, from the Harris & Harris textbook. Compared to this figure, I added the load-use stall and branch flush (`StallF`, `StallD`, `FlushD`, `FlushE` on the PC and pipeline registers) and the `ForwardDataM` mux in Memory. Our design also keeps the single cycle CPU's additions: `jalr` (`ALUResultE & ~1` into the PC mux), `lui` through `ResultSrc = 11` and the `ALUSrcA` mux for `auipc`.
 
