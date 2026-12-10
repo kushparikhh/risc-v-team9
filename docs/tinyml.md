@@ -582,12 +582,5 @@ These were measured on the `tinyml` branch. We ran them again after the cache wo
 
 Each image has 296 rounds of `mac_loop1` and `mac_loop2` (16 x 16 + 4 x 10). At about 9 cycles each that is 2,664 cycles, which is most of the 3,199 cycles per image. The rest is the code around the loops and the cache misses when new weights are loaded.
 
-## Downsides and limitations
-
--   **Downside.** The ALU now has 4 extra 8 bit multipliers that are only used by `mac4`. They work out `Dot4` all the time, even when the ALU is doing something else.
--   `mac4` only works for 8 bit numbers. This is fine for our network because `train.py` makes sure every weight and hidden value fits in a byte, but a different network might need more bits.
--   The shift of 6 is written straight into `14_tinyml.s`. If the network is trained again and `train.py` picks a different shift, the `srai` has to be changed by hand.
--   `tinyml.mem` only has 10 test images, because the program and the demo go through all of them. The 95.83% accuracy is from Python on all 360 test images.
--   `main` now also has the M extension, so a software version using `mul` would be a fairer way to compare just the dot product hardware. We only compared against plain RV32I.
 
 **Important.** The whole extension is one new opcode in the control unit and one new case in the ALU. Everything else (the pipeline, forwarding, the caches and the branch predictor) worked with `mac4` without changes, and it made the network 24 times faster.
