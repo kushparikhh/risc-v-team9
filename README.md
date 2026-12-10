@@ -326,9 +326,9 @@ I added `TestPdfCycles` to `tb/tests/verify.cpp` ([`404c15d`](https://github.com
 
 | Configuration | `pdf` cycles (gaussian) |
 |---|---|
-| Pipeline, no predictor (always `PC + 4`) | 187,448 |
-| Pipeline, 2-bit predictor + BTB | 155,718 |
-| Saving | 31,730 cycles (16.9% fewer, 1.20x speed-up) |
+| Pipeline, no predictor (always `PC + 4`) | 199,235 |
+| Pipeline, 2-bit predictor + BTB | 167,505 |
+| Saving | 31,730 cycles (15.9% fewer, 1.19x speed-up) |
 
 <img width="986" height="194" alt="Screenshot 2026-12-10 151552" src="https://github.com/user-attachments/assets/f76396a0-e0f5-47d7-8435-69e4189b5c34" />
 
