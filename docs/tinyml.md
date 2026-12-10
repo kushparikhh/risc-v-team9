@@ -11,7 +11,11 @@ We ran a small neural network for handwritten digit recognition on our CPU, and 
 | Inference program in assembly, Vbuddy demo | Junhao |
 | Cycle benchmark (MAC4 vs software), merge into `main` | Kush |
 
-Demo video: [TinyML on the Vbuddy](VIDEO_LINK_HERE)
+Demo video: [TinyML on the Vbuddy](
+
+https://github.com/user-attachments/assets/c11d9ac8-324e-48a0-b7f7-6d5ff080835a
+
+)
 
 ### Model and quantisation
 
