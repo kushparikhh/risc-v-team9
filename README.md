@@ -80,7 +80,9 @@ Full write-up, videos and test details: [docs/single_cycle.md](docs/single_cycle
 
 ## Pipelined CPU
 
-TODO (Kekeli)
+To implement the pipelined CPU we split the single cycle datapath into the five classic stages: Fetch, Decode, Execute, Memory and Writeback, allowing up to 5 instructions to be in the pipeline at once. All hazards are handled appropriately: data hazards are resolved using forwarding, load-use hazards using a one-cycle stall and control hazards by flushing the two wrong-path instructions after a taken branch or jump. It passes all 11 CPU tests and all 8 unit testbenches (including a new hazard unit testbench), produces the same `pdf` result as the single cycle CPU, and runs our F1 lights program unchanged. On `pdf` it takes 187,448 cycles (CPI 1.50): the extra cycles over the single cycle CPU are exactly the 30,981 load-use stalls and 15,879 taken branches (2 cycles each). The taken branches are what the branch predictor then targets.
+
+Full write-up: [docs/pipeline.md](docs/pipeline.md)
 
 ## Branch Predictor
 
