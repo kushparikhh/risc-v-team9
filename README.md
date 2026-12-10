@@ -314,7 +314,13 @@ At CPU level, all of the existing CPU tests passed with the predictor wired in. 
 
 **First iteration (cold miss):** the branch at `0xBFC00098` is not in the BTB yet, so it is resolved in Execute (`PCSrcE = 01`) and 2 instructions are flushed.
 
+<img width="2400" height="334" alt="Screenshot 2026-12-10 153954" src="https://github.com/user-attachments/assets/d1ae40db-8689-4400-9c3a-047f9cf8fd58" />
+
+
 **Second iteration (correct prediction):** `PredictTakenF` goes high when the branch is fetched, Fetch jumps straight back to `0xBFC0007C`, and `PCSrcE` stays `00`, so no cycles are lost.
+
+<img width="2374" height="306" alt="Screenshot 2026-12-10 154016" src="https://github.com/user-attachments/assets/b9f7fc8c-ac80-45d3-b847-62770a1feab2" />
+
 
 I added `TestPdfCycles` to `tb/tests/verify.cpp` ([`404c15d`](https://github.com/kushparikhh/risc-v-team9/commit/404c15d)). It runs the reference `pdf` program with `gaussian.mem`, counts the cycles until `a0` reaches its final value of 15363, and prints the count. For the baseline I tied `update_en` to 0, so the predictor never learns and Fetch always uses `PC + 4`.
 
@@ -323,6 +329,10 @@ I added `TestPdfCycles` to `tb/tests/verify.cpp` ([`404c15d`](https://github.com
 | Pipeline, no predictor (always `PC + 4`) | 187,448 |
 | Pipeline, 2-bit predictor + BTB | 155,718 |
 | Saving | 31,730 cycles (16.9% fewer, 1.20x speed-up) |
+
+<img width="986" height="194" alt="Screenshot 2026-12-10 151552" src="https://github.com/user-attachments/assets/f76396a0-e0f5-47d7-8435-69e4189b5c34" />
+
+<img width="972" height="196" alt="Screenshot 2026-12-10 151926" src="https://github.com/user-attachments/assets/c6cb41fa-3796-4662-ab3e-480faeaac82f" />
 
 Almost all of the branches in `pdf` are the `BNE` at the bottom of a loop, which is the case where a 2-bit counter performs best.
 
