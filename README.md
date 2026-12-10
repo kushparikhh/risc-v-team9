@@ -12,7 +12,7 @@ A 5-stage pipelined RISC-V CPU (RV32I + M) written in SystemVerilog and verified
 - M extension (`mul`, `div`, `rem`)
 - TinyML: a custom `mac4` instruction for INT8 neural network inference
 
-**On separate branches:** HFT tick-to-trade engine and FPGA build (see [HFT Engine and FPGA](#hft-engine-and-fpga)).
+**On separate branches:** FPGA build and HFT tick-to-trade engine (see [FPGA](#fpga) and [HFT Engine](#hft-engine)).
 
 **Results:** all 18 CPU tests pass on `main`. The branch predictor cuts `pdf` cycles by 15.9%, and `mac4` makes digit recognition 24x faster.
 
@@ -104,9 +104,17 @@ We ran a 64-16-10 neural network for handwritten digit recognition on our CPU. I
 
 Full write-up and demo video: [docs/tinyml.md](docs/tinyml.md)
 
-## HFT Engine and FPGA
+## FPGA
 
-TODO (Kekeli): 2-3 lines + link to the `hft-engine` branch README
+The pipelined CPU was run on a Digilent Basys 3 (Artix-7) board, built with Vivado at 25 MHz. To demonstrate it, we implemented an F1 reaction time game: the CPU lights the LEDs one by one, turns them all off after a random delay, and the 7-segment display shows the player's reaction time in milliseconds.
+
+Full write-up and demo video: [docs/fpga.md](docs/fpga.md)
+
+## HFT Engine
+
+We built a tick-to-trade system on top of the FPGA branch where a simulated exchange feeds prices to the CPU through a memory-mapped peripheral at `0xFFFF0000`. The same mean-reversion strategy runs both as RISC-V software (`trader.s`) and as a dedicated hardware trade engine. Although both make identical trades on every tick, the hardware reacts in 1 cycle against 12 to 17 cycles (median 15) for the software. A P&L tracker was added to show the effectiveness of the strategy on a random-walk market vs a mean-reverting market model. In conclusion, we found that it breaks even on the random walk and makes a steady profit when the market mean-reverts. The whole system runs on the Basys 3, with switches selecting what the display shows.
+
+Full write-up and demo video: [docs/hft_engine.md](docs/hft_engine.md)
 
 ## Testing
 
