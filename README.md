@@ -112,8 +112,6 @@ TODO
 
 ## Performance Comparison
 
-## Performance Comparison
-
 We ran the same reference program on each version of the CPU and counted clock cycles. The program is `tb/asm/5_pdf.s` with `reference/gaussian.mem`, and we count cycles from the end of reset until `a0` first equals 15363 (the final sum of the PDF). The program and data are identical on every branch, so only the hardware changes between rows.
 
 | CPU version | Commit | Cycles | CPI | vs single-cycle |
