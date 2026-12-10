@@ -42,7 +42,8 @@ To show why Fetch has to wait, we look at check 4 of our CPU test `15_icache.s`.
 
 To show this, we set `ICacheStall` to 0 so the pipeline never waits for the instruction cache, and ran all the CPU tests.
 
-<img width="284" height="326" alt="icache_no_stall" src="https://github.com/user-attachments/assets/e1ee3117-3fe8-41a5-afff-5fd0ef27c642" />
+<img width="284" height="326" alt="icache_no_stall" src="https://github.com/user-attachments/assets/60acc6e9-b4c9-4b81-a48a-b92109acf714" />
+
 
 
 | Test | Expected `a0` | Without the stall |
