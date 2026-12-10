@@ -112,7 +112,37 @@ TODO
 
 ## Performance Comparison
 
-TODO
+## Performance Comparison
+
+We ran the same reference program on each version of the CPU and counted clock cycles. The program is `tb/asm/5_pdf.s` with `reference/gaussian.mem`, and we count cycles from the end of reset until `a0` first equals 15363 (the final sum of the PDF). The program and data are identical on every branch, so only the hardware changes between rows.
+
+| CPU version | Commit | Cycles | CPI | vs single-cycle |
+|---|---|---:|---:|---:|
+| Single-cycle | [08aa5a5](https://github.com/kushparikhh/risc-v-team9/commit/08aa5a5f74c36352f88f328935434bbdece8d87b) | 124,708 | 1.00 | 1.00x |
+| Pipeline, no branch predictor | [996c050](https://github.com/kushparikhh/risc-v-team9/commit/996c050fdccbecdb330976ae2aa1cd0ec89f6093) | 187,448 | 1.50 | 1.50x |
+| Pipeline + 2-bit branch predictor | [404c15d](https://github.com/kushparikhh/risc-v-team9/commit/404c15dfb07f67cae91dcded1e06b678aeabb826) | 155,718 | 1.25 | 1.25x |
+| + L1 data cache | [d16f639](https://github.com/kushparikhh/risc-v-team9/commit/d16f63987653e504807cd65ed2c5c1cbc003b609) | 161,598 | 1.30 | 1.30x |
+| + L1 instruction cache | [ff4568f](https://github.com/kushparikhh/risc-v-team9/commit/ff4568fc2e2478b561e8d3f34dabfb09286f0ad6) | 161,643 | 1.30 | 1.30x |
+| Final `main` (L1 I/D + L2, predictor on) | [8ddc8b4](https://github.com/kushparikhh/risc-v-team9/commit/8ddc8b4e60b1cc178dbb14ff53b4ccbd7c1d1c50) | 167,505 | 1.34 | 1.34x |
+| Final `main`, predictor disabled | [8ddc8b4](https://github.com/kushparikhh/risc-v-team9/commit/8ddc8b4e60b1cc178dbb14ff53b4ccbd7c1d1c50) | 199,235 | 1.60 | 1.60x |
+
+The single-cycle CPU completes one instruction every cycle, so its cycle count is also the number of instructions executed (124,708). We use this instruction count to work out the CPI of every other version (CPI = cycles / 124,708).
+
+| TinyML inference (10 images) | Commit | `mac4` | RV32I software multiply | Speed-up |
+|---|---|---:|---:|---:|
+| `tinyml` branch (no caches) | [17e7f7f](https://github.com/kushparikhh/risc-v-team9/commit/17e7f7f02c51cc8c23884cc49fd4ecd1464307d1) | 31,993 | 767,685 | 24.0x |
+| Final `main` | [8ddc8b4](https://github.com/kushparikhh/risc-v-team9/commit/8ddc8b4e60b1cc178dbb14ff53b4ccbd7c1d1c50) | 32,836 | 768,558 | 23.4x |
+
+### What the numbers show
+
+The pipeline needs more cycles than the single-cycle CPU (CPI 1.50) because every taken branch or jump flushes the wrongly fetched instructions and every load-use hazard inserts a stall. In real hardware the pipeline would still be faster, because each stage does roughly a fifth of the work and the clock period can be much shorter, but our results come from Verilator simulation, so we can only compare cycle counts and not execution time. The 2-bit branch predictor removes most of the flushes on the PDF loops, cutting cycles by 16.9% on the plain pipeline (1.20x) and by 15.9% on the final CPU (1.19x). The caches add cycles here because the simulated main memory already answers in a single cycle, so a cache can never be faster than memory and each miss only adds stall cycles; the L2 adds a further lookup on every L1 miss. With a realistic, slow main memory the caches would be expected to reduce total time instead. Finally, the custom `mac4` instruction performs four signed 8-bit multiplies and adds in one instruction, which makes TinyML inference about 23 to 24 times faster than the same network written with RV32I shifts and adds.
+
+### How we measured
+
+- Each row was built from the listed commit with `./doit.sh` (Verilator) using a cycle counting test like `TestPdfCycles` in `tb/tests/verify.cpp`.
+- The "predictor disabled" row uses `main` with the branch predictor's update disabled (`update_en` tied to 0), so the counters never leave their reset state and the predictor never redirects fetch.
+- TinyML rows use `TestTinyMLCycles` (`14_tinyml.s`) and `TestTinyMLSoftCycles` (`16_tinyml_soft.s`), counting until `a0` equals 9 (9 of 10 digits correct).
+- All counts are cycles in simulation, not wall-clock time.
 
 ## AI Use
 
