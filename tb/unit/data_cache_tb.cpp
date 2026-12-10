@@ -20,6 +20,7 @@ protected:
         top->funct3 = 0b010;   // word
         top->write_data = 0;
         top->rst = 1;
+        top->memory_ready = 1;  // Simulated memory responds immediately
         tick();
         top->rst = 0;
         memory();
