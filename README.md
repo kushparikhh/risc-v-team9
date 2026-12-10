@@ -70,6 +70,8 @@ cp reference/tinyml.mem data.hex
 
 The Vbuddy programs overwrite `program.hex`, so run `git restore program.hex` before running the tests again.
 
+Videos of pdf (all three data sets) and F1 running on Vbuddy: [watch here](docs/single_cycle.md#vbuddy)
+
 ## Single Cycle CPU
 
 We first built a single cycle RV32I CPU following the Harris & Harris datapath, then extended it to the full RV32I instruction set. It passes all 11 CPU tests and 7 unit testbenches, and runs the reference `pdf` program (all three data sets) and our F1 lights program on Vbuddy.
