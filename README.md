@@ -312,6 +312,10 @@ At CPU level, all of the existing CPU tests passed with the predictor wired in. 
 
 ### Results
 
+**First iteration (cold miss):** the branch at `0xBFC00098` is not in the BTB yet, so it is resolved in Execute (`PCSrcE = 01`) and 2 instructions are flushed.
+
+**Second iteration (correct prediction):** `PredictTakenF` goes high when the branch is fetched, Fetch jumps straight back to `0xBFC0007C`, and `PCSrcE` stays `00`, so no cycles are lost.
+
 I added `TestPdfCycles` to `tb/tests/verify.cpp` ([`404c15d`](https://github.com/kushparikhh/risc-v-team9/commit/404c15d)). It runs the reference `pdf` program with `gaussian.mem`, counts the cycles until `a0` reaches its final value of 15363, and prints the count. For the baseline I tied `update_en` to 0, so the predictor never learns and Fetch always uses `PC + 4`.
 
 | Configuration | `pdf` cycles (gaussian) |
