@@ -137,6 +137,10 @@ Tests 9 to 11 contain no hazards on a single cycle CPU and therefore pass immedi
 - **pdf**: [`90f48d3`](https://github.com/kushparikhh/risc-v-team9/commit/90f48d3) added `tb/vbuddy/top-pdf_tb.cpp`, which runs the reference program and plots the output on Vbuddy. It was run with `gaussian.mem`, `noisy.mem` and `triangle.mem`, and all three plots matched the expected distributions.
 - **F1 lights**: [`3cc61ee`](https://github.com/kushparikhh/risc-v-team9/commit/3cc61ee) added `tb/f1/f1.s`, which turns on the 8 lights one at a time (`a0 = a0 * 2 + 1` until it reaches 255), pauses, turns them all off and repeats. A `delay` subroutine, called with `jal` and `ret`, holds each state long enough to be visible. The Vbuddy testbench was added in [`4d55c9b`](https://github.com/kushparikhh/risc-v-team9/commit/4d55c9b).
 
+
+
+
+
 ### Issues encountered
 
 - **Duplicate control unit after merging `top.sv`** ([`8d8208d`](https://github.com/kushparikhh/risc-v-team9/commit/8d8208d)): both my half and Junhao's half of `top.sv` contained a control unit instance, and my earlier placeholder assignments (`assign PC = 0`, `assign Instr = 0`, etc.) were still present, so several signals had multiple drivers. I removed the duplicate instance and the placeholders, and also removed my own next PC logic since Kekeli's `pc_top` already implemented it. After this the 5 provided tests passed.
