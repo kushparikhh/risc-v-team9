@@ -1,14 +1,3 @@
-# **Quick Access**
-
-
-[L1 data cache](#l1-data-cache)
-
-[Connecting the cache to the pipeline](#connecting-the-cache-to-the-pipeline)
-
-[Testing the data cache](#testing-the-data-cache)
-
-[Performance](#performance)
-
 
 
 # L1 data cache
