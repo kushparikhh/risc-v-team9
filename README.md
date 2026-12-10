@@ -20,7 +20,7 @@ A 5-stage pipelined RISC-V CPU (RV32I + M) written in SystemVerilog and verified
 
 | Feature | Branch | Main author | Helped |
 |---|---|---|---|
-| Single cycle CPU | [`single-cycle`](https://github.com/kushparikhh/risc-v-team9/tree/single-cycle) | Kush | Junhao, Kekeli, Paul |
+| Single cycle CPU | [`single-cycle`](https://github.com/kushparikhh/risc-v-team9/tree/single-cycle) | Kush, Junhao | Kekeli, Paul |
 | Full RV32I instruction set | [`single-cycle`](https://github.com/kushparikhh/risc-v-team9/tree/single-cycle) | Kush | |
 | Pipeline (forwarding, stalls, flushes) | [`pipeline`](https://github.com/kushparikhh/risc-v-team9/tree/pipeline) | Kekeli | |
 | Branch predictor | [`branch-predictor`](https://github.com/kushparikhh/risc-v-team9/tree/branch-predictor) | Kush | |
