@@ -6,7 +6,7 @@ In order to take the pipelined RISC-V CPU on the FPGA further, I built a tick-to
 
 ### Demo
 
-<!-- HFT demo video  -->
+https://github.com/user-attachments/assets/6b30c605-7640-42b1-bcda-f49e3f83e87e
 
 ### Background
 Some definiitons of key financial terms can be found below:
