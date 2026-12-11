@@ -163,4 +163,4 @@ The pipeline needs more cycles than the single-cycle CPU (CPI 1.50) because ever
 - Guide me through Git commands and resolving merge conflicts
 - Help measure cycle counts for the performance comparison and TinyML benchmark
 - Draft diagrams for the docs, guide me through what to cover, and help me connect how each part of the CPU fits together
-- Build the progress tracker and draft parts of the README and my personal statement
+- Build the progress tracker and draft parts of the README (docs section)
