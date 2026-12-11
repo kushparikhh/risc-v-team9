@@ -180,3 +180,9 @@ The pipeline needs more cycles than the single-cycle CPU (CPI 1.50) because ever
 - Help measure cycle counts for the performance comparison and TinyML benchmark
 - Draft diagrams for the docs, guide me through what to cover, and help me connect how each part of the CPU fits together
 - Build the progress tracker and draft parts of the README (docs section)
+
+**Junhao:** I made sure I understood and tested everything that was created before committing it. I used it to:
+- Guide me through Git a lot, including creating and switching branches, merging, pulling and rebasing when pushes were rejected, and recovering lost commits
+- Explain the brief, the lecture material and RISC-V concepts
+- Help with writing and debugging my SystemVerilog and tests
+- Help draft my documentation and personal statement
