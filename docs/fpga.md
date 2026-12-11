@@ -5,7 +5,7 @@ To show that our pipelined CPU works on real hardware, I synthesised it for my p
 
 ### Demo
 
-<!-- F1 reaction game video -->
+https://github.com/user-attachments/assets/2bd373ef-8f64-42d4-8397-f3cbbac70ff1
 
 ### Design
 
