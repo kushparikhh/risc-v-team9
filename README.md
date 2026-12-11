@@ -186,3 +186,10 @@ The pipeline needs more cycles than the single-cycle CPU (CPI 1.50) because ever
 - Explain the brief, the lecture material and RISC-V concepts
 - Help with writing and debugging my SystemVerilog and tests
 - Help draft my documentation and personal statement
+
+**Paul:** I mainly used AI as a learning assistant. I wrote the code myself and used AI for guidance whenever I got stuck, ensuring that I understood everything before making commits. Specifically, I used it to:
+- Explain RISC-V architecture, SystemVerilog, cache memory, replacement policies and the M extension, particularly when learning concepts I hadn't come across before
+- Help write, understand and debug my SystemVerilog modules and C++ testbenches, especially for the L1 and L2 caches
+- Help diagnose compilation errors and failed tests
+- Help structure, draft and refine my technical documentation and personal statement, while checking the descriptions against the actual implementation
+- Guide me through Git commands
