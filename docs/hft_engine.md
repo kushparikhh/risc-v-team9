@@ -1,5 +1,5 @@
 ## HFT Engine
-Branch: [`hft-engine`](https://github.com/kushparikhh/risc-v-team9/tree/hft-engine), built on top of the [`fpga`](https://github.com/kushparikhh/risc-v-team9/tree/fpga) branch (final commit [`89b2e80`](https://github.com/kushparikhh/risc-v-team9/commit/89b2e80)).
+Branch: [`hft-engine`](https://github.com/kushparikhh/risc-v-team9/tree/hft-engine), built on top of the [`fpga`](https://github.com/kushparikhh/risc-v-team9/tree/fpga) branch (final commit [`3d39c8f`](https://github.com/kushparikhh/risc-v-team9/commit/3d39c8f)).
 
 In order to take the pipelined RISC-V CPU on the FPGA further, I built a tick-to-trade system on top of it where a simulated exchange feeds prices to the CPU through a memory-mapped peripheral at `0xFFFF0000`. The same mean-reversion strategy runs both as RISC-V software (`trader.s`) and as a dedicated hardware trade engine (`trade_engine.sv`). Although both make identical trades on every tick, the hardware reacts in 1 cycle against 12 to 17 cycles (median 15) for the software. Additionally, a P&L tracker was added to show the effectiveness of the strategy on a random-walk market vs a mean-reverting market model. Results showed that it breaks even on the random walk and makes a steady profit when the market mean-reverts. The whole system runs on my Basys 3 board, with switches selecting what the display shows.
 
@@ -98,7 +98,7 @@ The software latency also varies (12 to 17 cycles) depending on where the CPU is
 `price_feed.sv` has two modes, selected by a switch on the board:
 
 - **Random walk** (`mean_revert = 0`): each step is equally likely to go up or down, so the past says nothing about the next move, meaning that no strategy should have an edge.
-- **Mean-reverting** (`mean_revert = 1`): on 1 tick in 4, a step that points away from 1000 is flipped to point back towards it, so after simulation we found that about 62% of moves head back towards 1000. Here the strategy's assumption holds.
+- **Mean-reverting** (`mean_revert = 1`): on 1 tick in 4, a step that points away from 1000 is flipped to point back towards it, so about 62% of moves head back towards 1000 (63% measured in simulation). Here the strategy's assumption holds.
 
 ```sv
 //Mean reversion: if the step points away from START_PRICE, flip it
@@ -140,12 +140,11 @@ It needs `trader.s` in `program.hex`, so it is run separately from `run_all.sh`:
 | Hardware latency | 1 cycle |
 | P&L after 1,000 prices (simulation) | +32 on the random walk, +358 mean-reverting |
 | Clock | 25 MHz (40 ns period) |
-| Worst negative slack (setup) | <!-- fill in --> |
-| Worst hold slack | <!-- fill in --> |
-| LUTs | <!-- fill in --> |
-| Flip-flops | <!-- fill in --> |
+| Worst negative slack (setup) | 13.8 ns, so the longest path takes about 26 ns |
+| Worst hold slack | 0.120 ns (met) |
+| LUTs | 4,375 of 20,800 (21.0%) |
+| Flip-flops | 2,566 of 41,600 (6.2%) |
 
-The software latency also varies (12 to 17 cycles) depending on where the CPU is in its polling loop when a tick arrives and on whether it buys or sells, while the hardware latency is always exactly 1 cycle.
 
 On the board, the P&L moves above and below 0 on the random walk, and rises steadily in the mean-reverting market. LD7 stays lit throughout, showing the two traders agree.
 
@@ -162,4 +161,4 @@ On the board, the P&L moves above and below 0 on the random walk, and rises stea
 
 - **System test failing with no software trades**: Initially the hardware engine traded but the software never did since `run_all.sh` had restored the test program into `program.hex`, so the CPU was not running `trader.s`. Now the test explicitly states that `trader.s` must be assembled first and is run on its own.
 - **Measuring mean reversion**: My first test counted a move as "towards 1000" only if the distance to 1000 got smaller, and only measured 54%. Near 1000, a move like 999 to 1001 heads the right way without reducing the distance. Counting by direction instead gave 63%, close to the expected 62.5%.
-- - **Clock defined twice**: Vivado gave critical warnings because the 100 MHz clock was defined both by the Clocking Wizard IP and by my XDC. First removing `-add` reduced it to an "overrides" warning, and removing my `create_clock` line entirely left a single clock definition with no warnings. ([`89b2e80`](https://github.com/kushparikhh/risc-v-team9/commit/89b2e80)).
+- **Clock defined twice**: Vivado gave critical warnings because the 100 MHz clock was defined both by the Clocking Wizard IP and by my XDC. First removing `-add` reduced it to an "overrides" warning, and removing my `create_clock` line entirely left a single clock definition with no warnings. ([`89b2e80`](https://github.com/kushparikhh/risc-v-team9/commit/89b2e80)).
