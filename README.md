@@ -193,3 +193,10 @@ The pipeline needs more cycles than the single-cycle CPU (CPI 1.50) because ever
 - Help diagnose compilation errors and failed tests
 - Help structure, draft and refine my technical documentation and personal statement, while checking the descriptions against the actual implementation
 - Guide me through Git commands
+
+**Kekeli:** I primarily used AI as a guide and learning aid throughout the project, working through parts where I got stuck one step at a time and making sure I understood every file before committing it. I used it to:
+- Guide me through Git commands, including branches, rebasing when pushes were rejected and keeping my Windows and WSL copies in sync for the HFT Engine.
+- Explain pipelining and hazards, FPGA concepts (clock generation, synchronisers, timing constraints, resource usage) and memory-mapped I/O.
+- Draft assembly programs and ensure I considered all edge cases when writing C++ testbenches for different branches.
+- Help debug Verilator lint errors, failing tests and Vivado synthesis and timing warnings
+- Help structure my documentation for different branches.
