@@ -157,4 +157,10 @@ The pipeline needs more cycles than the single-cycle CPU (CPI 1.50) because ever
 
 ## AI Use
 
-TODO
+**Kush:** I used Claude as a learning aid and assistant. I wrote, tested and checked all of the code myself before committing it. I used it to:
+- Teach me RISC-V assembly and hardware theory, and help debug build and test errors
+- Draft some test programs (hazard tests 9 to 11) as I was unsure about assembly at first
+- Guide me through Git commands and resolving merge conflicts
+- Help measure cycle counts for the performance comparison and TinyML benchmark
+- Draft diagrams for the docs, guide me through what to cover, and help me connect how each part of the CPU fits together
+- Build the progress tracker and draft parts of the README and my personal statement
