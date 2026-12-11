@@ -1,9 +1,8 @@
 #Basys 3 constraints for fpga_hft_top 
 #Pin numbers come from the Digilent Basys 3 master XDC found in the diligent-xdc github repo
 
-#100 MHz clock
+#100 MHz clock (its frequency is set by the Clocking Wizard IP's own constraints)
 set_property -dict { PACKAGE_PIN W5  IOSTANDARD LVCMOS33 } [get_ports clk_100mhz]
-create_clock -name sys_clk_pin -period 10.00 -waveform {0 5} [get_ports clk_100mhz]
 
 #Configure Buttons 
 #Centre (BTNC) = reset
@@ -15,7 +14,7 @@ set_property -dict { PACKAGE_PIN V16 IOSTANDARD LVCMOS33 } [get_ports {switches[
 set_property -dict { PACKAGE_PIN W16 IOSTANDARD LVCMOS33 } [get_ports {switches[2]}]
 set_property -dict { PACKAGE_PIN W17 IOSTANDARD LVCMOS33 } [get_ports {switches[3]}]
 
-##LEDs LD0-LD7: led[4:0] position bar, led[5] short, led[7] positions match
+##LEDs LD0-LD7: led[4:0] position bar, led[5] short, led[6] mean-reverting market, led[7] positions match
 set_property -dict { PACKAGE_PIN U16 IOSTANDARD LVCMOS33 } [get_ports {led[0]}]
 set_property -dict { PACKAGE_PIN E19 IOSTANDARD LVCMOS33 } [get_ports {led[1]}]
 set_property -dict { PACKAGE_PIN U19 IOSTANDARD LVCMOS33 } [get_ports {led[2]}]
