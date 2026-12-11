@@ -11,6 +11,8 @@ https://github.com/user-attachments/assets/2bd373ef-8f64-42d4-8397-f3cbbac70ff1
 
 `fpga/fpga_top.sv` wraps the CPU with everything the board needs:
 
+#### Blocks
+
 | Block | Purpose | Why it's needed |
 |---|---|---|
 | Clocking Wizard (`clk_wiz_0`) | Takes the board's 100 MHz clock and turns it into the 25 MHz CPU clock, and raises `locked` once it is stable | The CPU's longest path takes about 28 ns, meaing it can't finish within one 10 ns cycle at 100 MHz. At 25 MHz each cycle is 40 ns, leaving a large enough margin |
@@ -19,6 +21,8 @@ https://github.com/user-attachments/assets/2bd373ef-8f64-42d4-8397-f3cbbac70ff1
 | `reaction_timer.sv` | Starts timing when the lights go out and stops when the button is pressed | The CPU has no input from the button, so timing is done in hardware, which also counts exact milliseconds |
 | `seg7_display.sv` | Shows the reaction time on the 4-digit 7-segment display | The four digits share the same segment pins, so only one can be lit at a time. This block switches between them fast enough that all four appear lit |
 | Heartbeat | Blinks LD15 so it is obvious the clock is running | Primarily for debugging as it tells "the clock isn't running" apart from "the program is stuck" |
+
+#### Board inputs and outputs
 
 | Board input / output | Use |
 |---|---|
