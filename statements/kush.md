@@ -2,11 +2,28 @@
 
 ## Contributions
 
-- **Single-cycle CPU:** I built and completed the single-cycle CPU, getting the reference pdf and F1 programs running on the Vbuddy.
-- **Full RV32I instruction set:** I extended the design to support the full RV32I base instruction set, adding the remaining branches, loads, stores and `auipc`.
-- **2-bit branch predictor:** I designed and implemented the 2-bit saturating branch predictor with a branch target buffer, which cut pdf cycles by around 16% on the pipelined CPU.
-- **TinyML:** I trained the neural network for digit recognition, quantised it to INT8 and completed the final stage of the TinyML work, including benchmarking the custom `mac4` instruction against plain RV32I software.
-- **Planning and repository organisation:** I planned the project with the Gantt chart, allocated tasks across the team, merged feature branches into `main` and kept the repository organised.
+**Single-cycle CPU**
+- Led the integration of the single-cycle CPU, wiring the team's ALU, register file, control unit and memories into a top-level design based on the Harris & Harris datapath.
+- Got the reference `pdf` program running correctly on all three data sets (gaussian, noisy, triangle) and the F1 lights program running on the Vbuddy, and filmed the demos.
+
+**Full RV32I instruction set**
+- Extended the CPU from the Lab 4 subset to the full RV32I base ISA, adding every remaining branch (`bne`, `blt`, `bge`, `bltu`, `bgeu`), all load and store widths (byte, half and word, signed and unsigned) and `auipc`.
+- Updated the control unit, ALU and data memory to support them, and wrote CPU-level test programs to verify each new instruction.
+
+**2-bit branch predictor**
+- Designed and implemented a dynamic branch predictor: a 16-entry branch target buffer with a 2-bit saturating counter per entry, predicting in Fetch and updating in Execute.
+- Integrated it into the 5-stage pipeline, adding prediction bits to the pipeline registers and a new PC path to recover from mispredictions.
+- Wrote a unit testbench (6/6 pass) and a cycle-count test. On `pdf` it cut cycles from 187,448 to 155,718 (16.9% fewer) on the pipeline, and by 15.9% on the final CPU.
+
+**TinyML**
+- Trained a 64-16-10 neural network on the 8x8 handwritten digits dataset, reaching 95.8% test accuracy.
+- Quantised it to INT8 (8-bit weights, 32-bit biases, shift-based rescaling between layers) with no loss in accuracy, and wrote an integer golden model to check the hardware against.
+- Exported the weights and test images to memory files for the CPU, and benchmarked the custom `mac4` instruction against a pure RV32I software version: 31,993 vs 767,685 cycles, a 24x speed-up, with all 16 test images classified correctly.
+
+**Planning and repository organisation**
+- Planned the project on a shared Gantt chart, broke the brief into tasks and allocated them across the team, and kept a progress tracker updated throughout.
+- Merged the TinyML, instruction cache and L2 cache branches into `main`, resolving conflicts such as the clash between the `mac4` and `mul` ALU codes. Ran the full regression after each merge so `main` always passed every test.
+- Wrote the README, the performance comparison and the docs pages, and reorganised the repository branches before submission.
 
 ## What I Learned
 
