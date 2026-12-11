@@ -106,7 +106,10 @@ Full write-up: [L1 Instruction Cache details](docs/L1_instruction_cache.md)
 
 ### L2 Cache
 
-TODO (Paul)
+We added an 8 KB, 4-way set associative L2 cache (128 sets of 16 byte blocks) between the L1 data cache and data memory. Like the L1, it uses write-through stores and doesn't allocate on a store miss, but it chooses which way to replace with tree-based pseudo-LRU (3 bits per set). To connect it, the L1 was given a request/ready handshake with the memory below it, so it only saves each word of a block when the L2 says it is ready. The pipeline needed no changes, because the L1 keeps `CacheStall` high until its block arrives. A load now waits 0 cycles on an L1 hit, 6 cycles on an L1 miss that hits in the L2, and 12 cycles when both miss. It passes 9 unit tests, covering 4-way associativity, pseudo-LRU eviction and byte and half-word stores, and all existing unit and CPU tests still pass. On `pdf` the final CPU takes 167,505 cycles compared with 161,643 with only the L1 caches, because data memory already answers immediately in simulation, so an L2 miss only adds cycles.
+
+Full write-up: [L2 Cache details](docs/L2_data_cache.md)
+
 
 ## M Extension
 
