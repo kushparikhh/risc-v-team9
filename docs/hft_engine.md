@@ -54,7 +54,7 @@ Both traders see exactly the same feed, so if they are working correctly their p
 
 The feed ticks every 5,000,000 cycles (0.2 s at 25 MHz), slow enough to watch the price and position change. Both traders still react within nanoseconds of each tick.
 
-`fpga/basys3_hft.xdc` maps each port to its pin on the board (taken from Digilent's Basys 3 master XDC), including the four switches, and tells Vivado the board clock is 100 MHz.
+`fpga/basys3_hft.xdc` maps each port to its pin on the board (taken from Digilent's Basys 3 master XDC), including the four switches, while the 100 MHz clock itself is defined by the Clocking Wizard IP's constraints.
 
 
 ### Memory-mapped I/O
@@ -161,4 +161,4 @@ On the board, the P&L moves above and below 0 on the random walk, and rises stea
 
 - **System test failing with no software trades**: Initially the hardware engine traded but the software never did since `run_all.sh` had restored the test program into `program.hex`, so the CPU was not running `trader.s`. Now the test explicitly states that `trader.s` must be assembled first and is run on its own.
 - **Measuring mean reversion**: My first test counted a move as "towards 1000" only if the distance to 1000 got smaller, and only measured 54%. Near 1000, a move like 999 to 1001 heads the right way without reducing the distance. Counting by direction instead gave 63%, close to the expected 62.5%.
-- **Two clocks in the timing report**: Vivado gave two critical warnings about unrelated clocks because the 100 MHz clock was defined twice: once by the Clocking Wizard and once by my XDC with `create_clock -add`. Removing `-add` left a single clock and removed both warnings ([`89b2e80`](https://github.com/kushparikhh/risc-v-team9/commit/89b2e80)).
+- - **Clock defined twice**: Vivado gave critical warnings because the 100 MHz clock was defined both by the Clocking Wizard IP and by my XDC. First removing `-add` reduced it to an "overrides" warning, and removing my `create_clock` line entirely left a single clock definition with no warnings. ([`89b2e80`](https://github.com/kushparikhh/risc-v-team9/commit/89b2e80)).
