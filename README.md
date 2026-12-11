@@ -92,8 +92,21 @@ Full write-up, FSM diagrams and waveforms: [2-bit Branch Predictor details](docs
 
 ## Caches
 
-TODO (Paul, Junhao): data cache, instruction cache, L2
+### L1 Data Cache
 
+We placed a 4 KB, 2-way set associative data cache (128 sets of 16 byte blocks) between the Memory stage and data memory. It uses write-through stores and least recently used replacement. A hit returns data in the same cycle. On a miss, the cache fetches the whole block while the entire pipeline is frozen: all pipeline registers hold, flushes are blocked so a taken branch is not lost, and the branch predictor only updates once per branch. It passes 12 unit tests and `12_cache.s`, which tests a miss, a hit, and forwarding and branching during a stall. On `pdf` the cycle count rises from 155,718 to 161,598, because the simulated memory already responds in one cycle, so misses can only add cycles.
+
+Full write-up and waveforms: [L1 Data Cache details](docs/L1_data_cache.md)
+
+### L1 Instruction Cache
+
+We added a 1 KB, 2-way set associative instruction cache (32 sets of 4 instruction blocks) in front of the instruction memory, with least recently used replacement. A miss is handled by a two-state FSM that reads the block one word at a time, taking 5 cycles. It reuses the data cache's stall signal, so the hazard unit and pipeline registers needed no changes. It passes 7 unit tests and `15_icache.s`, which forces an eviction by placing three functions in the same set, and all 18 CPU tests still pass. On `pdf` it adds 45 cycles (9 cold misses x 5 cycles), for the same reason as the data cache.
+
+Full write-up: [L1 Instruction Cache details](docs/L1_instruction_cache.md)
+
+### L2 Cache
+
+TODO (Paul)
 
 ## M Extension
 

@@ -1,5 +1,4 @@
 
-
 # L1 data cache
 
 We added a 4 KB, 2 way set associative data cache between the Memory stage of our pipeline and the data memory.
