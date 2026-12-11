@@ -151,10 +151,11 @@ On the board, the P&L moves above and below 0 on the random walk, and rises stea
 
 **Timing summary (Vivado):** Every setup, hold and pulse width check is met, with no failing endpoints.
 
-
+<img width="944" height="211" alt="Timing Summary hft-engine" src="https://github.com/user-attachments/assets/80a64793-8e9b-40b7-8724-8c04e0c0798c" />
 
 **Utilisation (Vivado):** The whole HFT system, including both traders and the P&L tracker, still uses only about a fifth of the FPGA's logic.
 
+<img width="566" height="268" alt="Utilisation report hft_engine" src="https://github.com/user-attachments/assets/0ceba081-12ef-4dd3-9ef9-b1051546d665" />
 
 
 ### Issues encountered
